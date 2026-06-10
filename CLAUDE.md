@@ -12,7 +12,7 @@ grades, never solutions.
 Frontend: ReactJS, Tailwind CSS, React Router, 
 Monaco Editor, Pyodide, Firebase Auth
 Backend: FastAPI, Python, sentence-transformers 
-all-MiniLM-L6-v2, Gemini 1.5 Flash API, 
+all-MiniLM-L6-v2, Gemini 2.5 Flash API, 
 Firebase Admin SDK
 Database: Firebase Firestore
 Deployment: Vercel (frontend), Railway (backend)

@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+.env
+.env.local
+__pycache__/
+*.pyc
+embeddings.npy
+firebase-adminsdk*.json
+serviceAccountKey.json
+build/
+dist/

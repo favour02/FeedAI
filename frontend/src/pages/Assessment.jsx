@@ -34,6 +34,7 @@ export default function Assessment() {
     setFeedback(null);
     setFeedbackErr('');
     setCanAdvance(false);
+    setNavBusy(false);
     attemptRef.current = 1;
     lastSubmissionId.current = null;
 
@@ -190,6 +191,49 @@ export default function Assessment() {
     return [task.input_spec];
   }, [task]);
 
+  // Resizable output panel
+  const [outputHeight, setOutputHeight] = useState(() => {
+    try {
+      const stored = parseInt(localStorage.getItem('feedai-output-h') || '', 10);
+      return Number.isFinite(stored) && stored > 80 ? stored : 192;
+    } catch { return 192; }
+  });
+  const splitRef = useRef(null);
+  const draggingRef = useRef(false);
+
+  const onDragStart = (e) => {
+    draggingRef.current = true;
+    e.preventDefault();
+    document.body.style.cursor = 'row-resize';
+    document.body.style.userSelect = 'none';
+  };
+  useEffect(() => {
+    const onMove = (e) => {
+      if (!draggingRef.current || !splitRef.current) return;
+      const rect = splitRef.current.getBoundingClientRect();
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const next = Math.max(80, Math.min(rect.height - 160, rect.bottom - clientY));
+      setOutputHeight(next);
+    };
+    const onUp = () => {
+      if (!draggingRef.current) return;
+      draggingRef.current = false;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      try { localStorage.setItem('feedai-output-h', String(outputHeight)); } catch { /* ignore */ }
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchmove', onMove);
+    window.addEventListener('touchend', onUp);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('touchend', onUp);
+    };
+  }, [outputHeight]);
+
   return (
     <div className="flex flex-col h-screen bg-background text-on-surface overflow-hidden">
       <header className="h-14 flex items-center justify-between px-6 border-b border-outline-variant bg-white shrink-0">
@@ -316,28 +360,44 @@ export default function Assessment() {
             <div className="text-[#64748B] text-label-sm">Python 3 · Pyodide</div>
           </div>
 
-          <div className="flex-1 min-h-0">
-            <Editor
-              height="100%"
-              defaultLanguage="python"
-              theme="vs-dark"
-              value={code}
-              onChange={(v) => setCode(v ?? '')}
-              options={{
-                fontSize: 14,
-                minimap: { enabled: false },
-                scrollBeyondLastLine: false,
-                tabSize: 4,
-                automaticLayout: true,
-              }}
-            />
-          </div>
-
-          <div className="h-48 bg-[#182132] border-t border-[#334155] flex flex-col shrink-0">
-            <div className="bg-[#1E293B] border-b border-[#334155] px-4 py-1.5 flex items-center gap-2">
-              <span className="text-label-sm text-[#94A3B8] uppercase tracking-wider">Output</span>
+          <div ref={splitRef} className="flex-1 flex flex-col min-h-0 relative">
+            <div className="flex-1 min-h-0">
+              <Editor
+                height="100%"
+                defaultLanguage="python"
+                theme="vs-dark"
+                value={code}
+                onChange={(v) => setCode(v ?? '')}
+                options={{
+                  fontSize: 14,
+                  minimap: { enabled: false },
+                  scrollBeyondLastLine: false,
+                  tabSize: 4,
+                  automaticLayout: true,
+                }}
+              />
             </div>
-            <pre className="flex-1 p-4 font-mono text-sm text-[#10B981] overflow-y-auto whitespace-pre-wrap m-0">{output}</pre>
+
+            <div
+              onMouseDown={onDragStart}
+              onTouchStart={onDragStart}
+              className="h-1.5 bg-[#334155] hover:bg-primary cursor-row-resize shrink-0 relative group"
+              title="Drag to resize output"
+            >
+              <div className="absolute inset-x-0 -top-1 -bottom-1 flex items-center justify-center pointer-events-none">
+                <div className="w-10 h-1 rounded-full bg-[#475569] group-hover:bg-white/60 transition-colors"></div>
+              </div>
+            </div>
+
+            <div
+              className="bg-[#182132] border-t border-[#334155] flex flex-col shrink-0"
+              style={{ height: `${outputHeight}px` }}
+            >
+              <div className="bg-[#1E293B] border-b border-[#334155] px-4 py-1.5 flex items-center gap-2">
+                <span className="text-label-sm text-[#94A3B8] uppercase tracking-wider">Output</span>
+              </div>
+              <pre className="flex-1 p-4 font-mono text-sm text-[#10B981] overflow-y-auto whitespace-pre-wrap m-0">{output}</pre>
+            </div>
           </div>
 
           <div className="bg-[#0F172A] border-t border-[#334155] flex items-center justify-between px-6 py-4 shrink-0">

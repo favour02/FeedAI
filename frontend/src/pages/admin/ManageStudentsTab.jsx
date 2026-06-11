@@ -71,6 +71,7 @@ export default function ManageStudentsTab() {
               <tr>
                 <Th>Student</Th>
                 <Th>Student ID</Th>
+                <Th>Department</Th>
                 <Th>Email</Th>
                 <Th className="text-center">Role</Th>
                 <Th className="text-center">Completed</Th>
@@ -90,6 +91,7 @@ export default function ManageStudentsTab() {
                     </div>
                   </Td>
                   <Td>{u.student_id || '—'}</Td>
+                  <Td>{u.department || '—'}</Td>
                   <Td>{u.email}</Td>
                   <Td className="text-center">
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${

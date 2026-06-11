@@ -1,5 +1,5 @@
-export default function SuccessRatio({ runs, totalTasks, byCategory }) {
-  const pct = totalTasks === 0 ? 0 : Math.min(100, Math.round((runs / totalTasks) * 100));
+export default function SuccessRatio({ passed, totalTasks, byCategory }) {
+  const pct = totalTasks === 0 ? 0 : Math.min(100, Math.round((passed / totalTasks) * 100));
   const r = 56;
   const c = 2 * Math.PI * r;
   const dash = (pct / 100) * c;
@@ -9,7 +9,7 @@ export default function SuccessRatio({ runs, totalTasks, byCategory }) {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="text-headline-sm text-on-surface">Your Progress</h3>
-          <p className="text-body-sm text-on-surface-variant">Tasks attempted across all categories.</p>
+          <p className="text-body-sm text-on-surface-variant">Questions you've passed across all categories.</p>
         </div>
       </div>
 
@@ -21,7 +21,7 @@ export default function SuccessRatio({ runs, totalTasks, byCategory }) {
               cx="64"
               cy="64"
               r={r}
-              stroke="#2563EB"
+              stroke="#10B981"
               strokeWidth="10"
               fill="none"
               strokeDasharray={`${dash} ${c}`}
@@ -31,26 +31,26 @@ export default function SuccessRatio({ runs, totalTasks, byCategory }) {
           </svg>
           <div className="absolute inset-0 flex items-center justify-center flex-col">
             <span className="text-headline-md text-on-surface font-bold">{pct}%</span>
-            <span className="text-label-sm text-on-surface-variant">attempted</span>
+            <span className="text-label-sm text-on-surface-variant">passed</span>
           </div>
         </div>
 
         <div className="flex-1 w-full">
           <div className="flex justify-between text-body-sm text-on-surface-variant mb-3">
-            <span><strong className="text-on-surface">{runs}</strong> runs</span>
+            <span><strong className="text-on-surface">{passed}</strong> passed</span>
             <span><strong className="text-on-surface">{totalTasks}</strong> total tasks</span>
           </div>
 
           <div className="space-y-2">
             {byCategory.length === 0 ? (
-              <p className="text-body-sm text-on-surface-variant">Run some code to see per-category progress.</p>
+              <p className="text-body-sm text-on-surface-variant">Pass some questions to see per-category progress.</p>
             ) : byCategory.map((c) => {
-              const cPct = c.totalTasks === 0 ? 0 : Math.min(100, Math.round((c.runs / c.totalTasks) * 100));
+              const cPct = c.totalTasks === 0 ? 0 : Math.min(100, Math.round((c.passed / c.totalTasks) * 100));
               return (
                 <div key={c.category}>
                   <div className="flex justify-between text-label-sm mb-1">
                     <span className="text-on-surface-variant">{c.category}</span>
-                    <span className="text-on-surface">{c.runs}/{c.totalTasks}</span>
+                    <span className="text-on-surface">{c.passed}/{c.totalTasks}</span>
                   </div>
                   <div className="h-2 bg-surface-container rounded-full overflow-hidden">
                     <div

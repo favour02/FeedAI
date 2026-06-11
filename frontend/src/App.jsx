@@ -45,6 +45,22 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/admin/questions"
+        element={
+          <ProtectedRoute adminOnly>
+            <Admin focus="questions" />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/students"
+        element={
+          <ProtectedRoute adminOnly>
+            <Admin focus="students" />
+          </ProtectedRoute>
+        }
+      />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );

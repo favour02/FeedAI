@@ -107,7 +107,7 @@ export default function Login() {
         </main>
 
         <footer className="mt-12 text-center">
-          <p className="text-label-sm text-outline tracking-wider uppercase">Your Journey Continues Here</p>
+          <p className="text-label-sm text-outline tracking-wider uppercase">OAU Computing</p>
         </footer>
       </div>
 

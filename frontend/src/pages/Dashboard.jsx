@@ -65,14 +65,16 @@ function StudentDashboard() {
 
   const byCategory = useMemo(() => {
     const m = new Map();
-    CATEGORIES.forEach((c) => m.set(c, { category: c, runs: 0, totalTasks: counts[c] ?? 0 }));
+    CATEGORIES.forEach((c) => m.set(c, { category: c, passedIds: new Set(), totalTasks: counts[c] ?? 0 }));
     for (const s of submissions) {
-      if (s.skipped) continue;
+      if (!s.passed) continue;
       const bucket = m.get(s.category);
       if (!bucket) continue;
-      bucket.runs += 1;
+      bucket.passedIds.add(s.task_id);
     }
-    return Array.from(m.values()).filter((c) => c.totalTasks > 0);
+    return Array.from(m.values())
+      .map((b) => ({ category: b.category, passed: b.passedIds.size, totalTasks: b.totalTasks }))
+      .filter((c) => c.totalTasks > 0);
   }, [submissions, counts]);
 
   const completedTaskIds = useMemo(
@@ -141,7 +143,7 @@ function StudentDashboard() {
 
           <div className="mb-16">
             <SuccessRatio
-              runs={stats.runs}
+              passed={stats.completed}
               totalTasks={totalTasksInBank}
               byCategory={byCategory}
             />

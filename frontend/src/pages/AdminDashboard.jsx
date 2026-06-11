@@ -61,7 +61,7 @@ export default function AdminDashboard() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <button
-                onClick={() => navigate('/admin')}
+                onClick={() => navigate('/admin/questions')}
                 className="text-left p-5 bg-surface-container-low rounded-xl hover:bg-surface-container transition-colors"
               >
                 <div className="flex items-center gap-3 mb-2">
@@ -71,7 +71,7 @@ export default function AdminDashboard() {
                 <p className="text-body-sm text-on-surface-variant">Add, edit, or delete tasks across all categories.</p>
               </button>
               <button
-                onClick={() => navigate('/admin')}
+                onClick={() => navigate('/admin/students')}
                 className="text-left p-5 bg-surface-container-low rounded-xl hover:bg-surface-container transition-colors"
               >
                 <div className="flex items-center gap-3 mb-2">

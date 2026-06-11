@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, getDocs, limit, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { auth, db } from '../services/firebase.js';
 
 export default function Register() {
   const navigate = useNavigate();
   const [fullName, setFullName] = useState('');
   const [studentId, setStudentId] = useState('');
+  const [department, setDepartment] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
@@ -17,14 +18,32 @@ export default function Register() {
   const onSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    const trimmedId = studentId.trim();
+    if (!trimmedId) {
+      setError('Student ID is required.');
+      return;
+    }
     setBusy(true);
     try {
+      // 1. Ensure student ID is unique across all users
+      const q = query(collection(db, 'users'), where('student_id', '==', trimmedId), limit(1));
+      const dup = await getDocs(q);
+      if (!dup.empty) {
+        setError('That Student ID is already registered.');
+        setBusy(false);
+        return;
+      }
+
+      // 2. Create Firebase Auth user
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
       await updateProfile(cred.user, { displayName: fullName });
+
+      // 3. Save profile to Firestore
       await setDoc(doc(db, 'users', cred.user.uid), {
         uid: cred.user.uid,
-        full_name: fullName,
-        student_id: studentId,
+        full_name: fullName.trim(),
+        student_id: trimmedId,
+        department: department.trim(),
         email: email.trim(),
         created_at: serverTimestamp(),
         tasks_completed: 0,
@@ -63,6 +82,7 @@ export default function Register() {
           <form onSubmit={onSubmit} className="space-y-6">
             <Field id="fullname" label="Full Name" icon="person" placeholder="Alex Johnson" value={fullName} onChange={setFullName} required />
             <Field id="student-id" label="Student ID" icon="badge" placeholder="CSC/2020/001" value={studentId} onChange={setStudentId} required />
+            <Field id="department" label="Department" icon="school" placeholder="Computer Science" value={department} onChange={setDepartment} required />
             <Field id="email" type="email" label="University Email" icon="alternate_email" placeholder="alex.j@university.edu" value={email} onChange={setEmail} required />
 
             <div className="space-y-2">

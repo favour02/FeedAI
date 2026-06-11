@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import FeedbackCard from '../components/FeedbackCard.jsx';
+import Logo from '../components/Logo.jsx';
 import usePyodide from '../hooks/usePyodide.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { tasksApi, feedbackApi, submissionsApi, verifyApi } from '../services/api.js';
@@ -246,8 +247,7 @@ export default function Assessment() {
             <span className="text-label-md">Back</span>
           </button>
           <div className="h-6 w-px bg-outline-variant/50"></div>
-          <span className="material-symbols-outlined text-primary text-[24px]">code_blocks</span>
-          <span className="text-headline-sm font-bold text-primary">FeedAI</span>
+          <Logo size="sm" />
           {task && (
             <span className="bg-surface-container px-3 py-1 rounded-full text-label-sm text-on-surface-variant ml-2">
               {task.category}

@@ -19,7 +19,9 @@ export default function Sidebar() {
   return (
     <nav className="hidden md:flex flex-col h-screen py-6 fixed left-0 top-0 w-sidebar-width bg-[#2D1B69] text-white z-20">
       <div className="px-6 mb-8 flex items-center gap-3">
-        <span className="material-symbols-outlined text-white text-[32px]">code_blocks</span>
+        <div className="bg-white/10 p-2 rounded-lg">
+          <span className="material-symbols-outlined text-white text-[24px] icon-fill">terminal</span>
+        </div>
         <div>
           <h1 className="text-headline-md font-bold tracking-tight">FeedAI</h1>
           <p className="text-label-sm text-white/70">Learning Platform</p>

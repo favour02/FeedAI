@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { collection, doc, getDocs, limit, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { auth, db } from '../services/firebase.js';
+import Logo from '../components/Logo.jsx';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -65,20 +66,13 @@ export default function Register() {
     <div className="bg-background min-h-screen flex items-center justify-center p-margin-mobile md:p-margin-desktop">
       <main className="w-full max-w-[480px]">
         <div className="flex flex-col items-center mb-10 text-center">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="bg-secondary p-3 rounded-xl">
-              <span className="material-symbols-outlined text-white text-3xl icon-fill">terminal</span>
-            </div>
-            <h1 className="text-headline-md font-bold text-secondary tracking-tight">FeedAI</h1>
-          </div>
+          <Logo size="md" className="mb-6" />
           <h2 className="text-headline-lg-mobile md:text-headline-lg text-on-surface max-w-sm">
             Join FeedAI to get AI feedback on your Python code
           </h2>
         </div>
 
-        <div className="glass-card rounded-xl relative overflow-hidden p-8 md:p-10">
-          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-secondary"></div>
-
+        <div className="glass-card rounded-xl p-8 md:p-10">
           <form onSubmit={onSubmit} className="space-y-6">
             <Field id="fullname" label="Full Name" icon="person" placeholder="Alex Johnson" value={fullName} onChange={setFullName} required />
             <Field id="student-id" label="Student ID" icon="badge" placeholder="CSC/2020/001" value={studentId} onChange={setStudentId} required />

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../services/firebase.js';
+import Logo from '../components/Logo.jsx';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -29,11 +30,8 @@ export default function Login() {
   return (
     <div className="flex items-center justify-center min-h-screen p-margin-mobile md:p-margin-desktop">
       <div className="w-full max-w-[440px]">
-        <div className="flex flex-col items-center mb-8">
-          <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center mb-4 shadow-sm">
-            <span className="material-symbols-outlined text-white text-[28px]">school</span>
-          </div>
-          <h1 className="text-headline-md text-on-surface tracking-tight">FeedAI</h1>
+        <div className="flex flex-col items-center mb-8 text-center">
+          <Logo size="md" className="mb-3" />
           <p className="text-label-md text-on-surface-variant mt-1">Focus on the process of learning.</p>
         </div>
 

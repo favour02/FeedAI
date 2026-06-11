@@ -10,3 +10,4 @@ PATHNAME TO PROJECT: '/Users/user/Documents/Ai formattive feedback system/FeedAI
 
 Backend running: cd backend && uvicorn main:app --reload --port 8000
 Fronted runnng: cd frontend && npm run dev
+close port: ctrl c in the terminal

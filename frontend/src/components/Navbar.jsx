@@ -1,16 +1,14 @@
+import Logo from './Logo.jsx';
 import ProfileMenu from './ProfileMenu.jsx';
 
 export default function Navbar({ title }) {
   return (
     <header className="glass-header sticky top-0 z-10 h-16 flex justify-between items-center px-margin-mobile md:px-margin-desktop border-b border-outline-variant">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         {title ? (
-          <h2 className="text-headline-sm font-bold text-primary">{title}</h2>
+          <h2 className="text-headline-sm font-bold text-secondary">{title}</h2>
         ) : (
-          <>
-            <span className="material-symbols-outlined text-primary text-[24px]">code_blocks</span>
-            <span className="text-headline-sm font-bold text-primary">FeedAI</span>
-          </>
+          <Logo size="sm" />
         )}
       </div>
       <ProfileMenu />

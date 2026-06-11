@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../services/firebase.js';
@@ -10,28 +10,39 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const loadProfile = useCallback(async (u) => {
+    if (!u) {
+      setProfile(null);
+      return null;
+    }
+    try {
+      const snap = await getDoc(doc(db, 'users', u.uid));
+      const p = snap.exists() ? snap.data() : null;
+      setProfile(p);
+      return p;
+    } catch {
+      setProfile(null);
+      return null;
+    }
+  }, []);
+
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
       setUser(u);
-      if (u) {
-        try {
-          const snap = await getDoc(doc(db, 'users', u.uid));
-          setProfile(snap.exists() ? snap.data() : null);
-        } catch {
-          setProfile(null);
-        }
-      } else {
-        setProfile(null);
-      }
+      await loadProfile(u);
       setLoading(false);
     });
     return unsub;
-  }, []);
+  }, [loadProfile]);
+
+  const refreshProfile = useCallback(() => loadProfile(auth.currentUser), [loadProfile]);
 
   const logout = () => signOut(auth);
 
+  const isAdmin = (profile?.role || 'student') === 'admin';
+
   return (
-    <AuthContext.Provider value={{ user, profile, loading, logout }}>
+    <AuthContext.Provider value={{ user, profile, loading, logout, isAdmin, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );

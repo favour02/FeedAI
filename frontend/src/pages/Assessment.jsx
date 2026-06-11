@@ -10,10 +10,10 @@ export default function Assessment() {
   const { taskId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const pyo = usePyodide();
 
-  const [task, setTask] = useState(location.state?.task || null);
+  const [task, setTask] = useState(null);
   const [code, setCode] = useState('');
   const [output, setOutput] = useState('> Ready to run your code...');
   const [running, setRunning] = useState(false);
@@ -21,32 +21,41 @@ export default function Assessment() {
   const [feedbackBusy, setFeedbackBusy] = useState(false);
   const [feedbackErr, setFeedbackErr] = useState('');
   const [canAdvance, setCanAdvance] = useState(false);
-  const [skipBusy, setSkipBusy] = useState(false);
+  const [navBusy, setNavBusy] = useState(false);
   const attemptRef = useRef(1);
   const lastSubmissionId = useRef(null);
+  const resumeCodeRef = useRef(location.state?.resumeCode || null);
 
+  // Reload task whenever taskId changes (fixes Next / Skip navigation)
   useEffect(() => {
     let alive = true;
-    if (!task) {
-      tasksApi.get(taskId).then((t) => {
-        if (!alive) return;
-        setTask(t);
-      }).catch(() => {
-        if (alive) setFeedbackErr('Could not load this task.');
-      });
+    setTask(null);
+    setOutput('> Ready to run your code...');
+    setFeedback(null);
+    setFeedbackErr('');
+    setCanAdvance(false);
+    attemptRef.current = 1;
+    lastSubmissionId.current = null;
+
+    const fromState = location.state?.task;
+    const setBoth = (t) => {
+      if (!alive) return;
+      setTask(t);
+      const initial = resumeCodeRef.current ?? t.starter_code ?? '# Write your Python solution here\n';
+      setCode(initial);
+      resumeCodeRef.current = null;
+    };
+
+    if (fromState && fromState.id === taskId) {
+      setBoth(fromState);
+    } else {
+      tasksApi.get(taskId)
+        .then((t) => setBoth(t))
+        .catch(() => alive && setFeedbackErr('Could not load this task.'));
     }
     return () => { alive = false; };
-  }, [taskId, task]);
-
-  useEffect(() => {
-    if (task) {
-      setCode(task.starter_code || '# Write your Python solution here\n');
-      setOutput('> Ready to run your code...');
-      setFeedback(null);
-      setCanAdvance(false);
-      attemptRef.current = 1;
-    }
-  }, [task?.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [taskId]);
 
   const handleRun = async () => {
     if (!task) return;
@@ -88,9 +97,10 @@ export default function Assessment() {
           code,
           attempt_number: attemptRef.current,
           passed,
+          skipped: false,
         });
         lastSubmissionId.current = sub.id;
-        attemptRef.current += 1;
+        if (!passed) attemptRef.current += 1;
       } catch {
         /* swallow */
       }
@@ -112,6 +122,7 @@ export default function Assessment() {
         submission_id: lastSubmissionId.current,
       });
       setFeedback(fb);
+      refreshProfile();
     } catch (err) {
       setFeedbackErr(err.response?.data?.detail || 'Could not generate feedback right now.');
     } finally {
@@ -124,35 +135,53 @@ export default function Assessment() {
     setOutput('> Ready to run your code...');
   };
 
+  const getCompletedTaskIds = async () => {
+    if (!user?.uid) return [];
+    try {
+      const subs = await submissionsApi.list(user.uid);
+      return [...new Set(subs.filter((s) => s.passed).map((s) => s.task_id))];
+    } catch {
+      return [];
+    }
+  };
+
   const handleSkip = async () => {
     if (!task) return;
-    setSkipBusy(true);
+    setNavBusy(true);
+    // Record skip as a submission so it shows up in history
+    if (user?.uid) {
+      try {
+        await submissionsApi.create({
+          user_id: user.uid,
+          task_id: task.id,
+          task_title: task.title,
+          category: task.category,
+          code,
+          attempt_number: attemptRef.current,
+          passed: false,
+          skipped: true,
+        });
+      } catch { /* swallow */ }
+    }
     try {
-      let next = await tasksApi.random(task.category);
-      let tries = 0;
-      while (next.id === task.id && tries < 5) {
-        next = await tasksApi.random(task.category);
-        tries += 1;
-      }
+      const exclude = await getCompletedTaskIds();
+      exclude.push(task.id);
+      const next = await tasksApi.random(task.category, exclude);
       navigate(`/assessment/${next.id}`, { state: { task: next } });
     } catch {
-      setSkipBusy(false);
+      setNavBusy(false);
     }
   };
 
   const handleNextTask = async () => {
     if (!canAdvance || !task) return;
-    setSkipBusy(true);
+    setNavBusy(true);
     try {
-      let next = await tasksApi.random(task.category);
-      let tries = 0;
-      while (next.id === task.id && tries < 5) {
-        next = await tasksApi.random(task.category);
-        tries += 1;
-      }
+      const exclude = await getCompletedTaskIds();
+      const next = await tasksApi.random(task.category, exclude);
       navigate(`/assessment/${next.id}`, { state: { task: next } });
     } catch {
-      setSkipBusy(false);
+      setNavBusy(false);
     }
   };
 
@@ -199,19 +228,18 @@ export default function Assessment() {
       </header>
 
       <main className="flex-1 flex overflow-hidden">
-        {/* LEFT PANEL */}
         <section className="w-full md:w-[35%] bg-surface-container-lowest flex flex-col border-r border-outline-variant overflow-y-auto">
           <div className="p-8 flex-1">
             <h1 className="text-headline-sm text-on-surface flex items-center justify-between mb-6">
               <span>Project Instructions</span>
               <button
                 onClick={handleSkip}
-                disabled={skipBusy}
+                disabled={navBusy}
                 className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors text-label-sm disabled:opacity-60"
                 title="Get a different task from the same topic"
               >
                 <span className="material-symbols-outlined text-[18px]">skip_next</span>
-                Skip
+                {navBusy ? 'Loading…' : 'Skip'}
               </button>
             </h1>
 
@@ -243,7 +271,6 @@ export default function Assessment() {
             )}
           </div>
 
-          {/* FEEDBACK PANEL */}
           <div className="border-t border-outline-variant/50 bg-surface-bright">
             <div className="p-4 border-b border-outline-variant/30 flex justify-between items-center">
               <div className="flex items-center gap-2">
@@ -278,7 +305,6 @@ export default function Assessment() {
           </div>
         </section>
 
-        {/* RIGHT PANEL */}
         <section className="hidden md:flex flex-col w-[65%] bg-[#0F172A] relative">
           <div className="flex items-center justify-between bg-[#1E293B] border-b border-[#334155] px-4 h-12 shrink-0">
             <div className="flex gap-1 h-full">
@@ -349,7 +375,7 @@ export default function Assessment() {
                   </button>
                   <button
                     onClick={handleNextTask}
-                    disabled={!canAdvance || skipBusy}
+                    disabled={!canAdvance || navBusy}
                     className={`px-6 py-2 rounded-full text-white text-label-md transition-all shadow-sm flex items-center gap-2 ${
                       canAdvance
                         ? 'bg-[#10B981] hover:opacity-90 cursor-pointer'

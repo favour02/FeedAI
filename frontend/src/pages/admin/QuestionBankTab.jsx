@@ -1,0 +1,256 @@
+import { useEffect, useMemo, useState } from 'react';
+import { adminApi } from '../../services/api.js';
+
+const CATEGORIES = ['Data Structures', 'Functions', 'Control Flow', 'Strings', 'File Handling', 'Algorithms'];
+const DIFFICULTY_COLORS = { easy: 'bg-emerald-500', medium: 'bg-amber-500', hard: 'bg-error' };
+
+const blankForm = {
+  title: '',
+  category: '',
+  difficulty: 'easy',
+  problem_statement: '',
+  input_spec: '',
+  expected_output: '',
+  starter_code: '',
+};
+
+export default function QuestionBankTab() {
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('');
+  const [form, setForm] = useState(blankForm);
+  const [editingId, setEditingId] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+
+  const refresh = async () => {
+    setLoading(true);
+    try {
+      const ts = await adminApi.listTasks();
+      setTasks(ts);
+    } catch {
+      setTasks([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { refresh(); }, []);
+
+  const filtered = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return tasks;
+    return tasks.filter((t) =>
+      (t.title || '').toLowerCase().includes(q) ||
+      (t.category || '').toLowerCase().includes(q),
+    );
+  }, [tasks, filter]);
+
+  const setField = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setMsg(null);
+    if (!form.title.trim() || !form.category || !form.problem_statement.trim() || !form.expected_output.trim()) {
+      setMsg({ type: 'error', text: 'Title, category, problem statement, and expected output are required.' });
+      return;
+    }
+    setBusy(true);
+    try {
+      if (editingId) {
+        await adminApi.updateTask(editingId, form);
+        setMsg({ type: 'success', text: 'Task updated.' });
+      } else {
+        await adminApi.createTask(form);
+        setMsg({ type: 'success', text: 'Task created.' });
+      }
+      setForm(blankForm);
+      setEditingId(null);
+      await refresh();
+    } catch (err) {
+      setMsg({ type: 'error', text: err.response?.data?.detail || 'Save failed.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onEdit = (t) => {
+    setEditingId(t.id);
+    setForm({
+      title: t.title || '',
+      category: t.category || '',
+      difficulty: t.difficulty || 'easy',
+      problem_statement: t.problem_statement || '',
+      input_spec: t.input_spec || '',
+      expected_output: t.expected_output || '',
+      starter_code: t.starter_code || '',
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const onDelete = async (t) => {
+    if (!confirm(`Delete "${t.title}"? This cannot be undone.`)) return;
+    try {
+      await adminApi.deleteTask(t.id);
+      await refresh();
+    } catch (err) {
+      alert(err.response?.data?.detail || 'Delete failed.');
+    }
+  };
+
+  const onCancelEdit = () => {
+    setEditingId(null);
+    setForm(blankForm);
+    setMsg(null);
+  };
+
+  return (
+    <div className="flex flex-col md:flex-row min-h-[calc(100vh-160px)]">
+      <section className="flex-1 p-margin-mobile md:p-margin-desktop flex flex-col gap-6 border-r border-outline-variant/30">
+        <div className="flex items-center justify-between">
+          <h1 className="text-headline-lg text-on-surface">Question Bank</h1>
+          <span className="text-body-sm text-on-surface-variant">{tasks.length} tasks</span>
+        </div>
+
+        <div className="relative">
+          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/50">search</span>
+          <input
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="Search by task title or category..."
+            type="text"
+            className="w-full bg-surface-container-low border-none rounded-lg pl-12 pr-4 py-3 text-on-surface focus:ring-2 focus:ring-primary/20 focus:bg-white transition-all outline-none text-body-md"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 max-h-[calc(100vh-300px)] overflow-y-auto pr-2">
+          {loading ? (
+            <p className="text-on-surface-variant">Loading tasks...</p>
+          ) : filtered.length === 0 ? (
+            <p className="text-on-surface-variant text-center py-8">No tasks match.</p>
+          ) : filtered.map((t) => (
+            <div key={t.id} className="bg-white border border-outline-variant/50 rounded-xl p-5 flex items-center gap-4 hover:shadow-md transition-shadow relative overflow-hidden">
+              <div className="w-1 h-full absolute left-0 top-0 bg-primary"></div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="bg-primary/10 text-primary px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide">{t.category}</span>
+                  <span className="text-on-surface-variant text-label-sm">ID: {t.id.slice(0, 8)}</span>
+                </div>
+                <h3 className="text-headline-sm text-on-surface mb-2">{t.title}</h3>
+                <div className="flex items-center gap-1.5">
+                  <span className={`w-2 h-2 rounded-full ${DIFFICULTY_COLORS[t.difficulty] || 'bg-emerald-500'}`}></span>
+                  <span className="text-label-sm text-on-surface-variant capitalize">{t.difficulty || 'easy'}</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button onClick={() => onEdit(t)} className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors" title="Edit">
+                  <span className="material-symbols-outlined">edit</span>
+                </button>
+                <button onClick={() => onDelete(t)} className="p-2 text-error/80 hover:bg-error/10 rounded-full transition-colors" title="Delete">
+                  <span className="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="w-full md:w-[450px] bg-white p-margin-mobile md:p-margin-desktop shadow-[-10px_0_30px_rgba(0,0,0,0.02)] overflow-y-auto">
+        <div className="flex items-center justify-between mb-8">
+          <h2 className="text-headline-md text-on-surface">{editingId ? 'Edit Task' : 'Add New Task'}</h2>
+          {editingId && (
+            <button onClick={onCancelEdit} className="text-on-surface-variant hover:text-on-surface">
+              <span className="material-symbols-outlined">close</span>
+            </button>
+          )}
+        </div>
+
+        <form onSubmit={onSubmit} className="flex flex-col gap-6">
+          <Group label="Task Title">
+            <input value={form.title} onChange={(e) => setField('title', e.target.value)} placeholder="e.g. Reverse a Linked List" type="text" className="admin-input" />
+          </Group>
+
+          <Group label="Category">
+            <div className="relative">
+              <select value={form.category} onChange={(e) => setField('category', e.target.value)} className="admin-input appearance-none cursor-pointer">
+                <option value="" disabled>Select a category</option>
+                {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant/50">expand_more</span>
+            </div>
+          </Group>
+
+          <Group label="Difficulty">
+            <div className="flex gap-2">
+              {['easy', 'medium', 'hard'].map((d) => (
+                <button key={d} type="button" onClick={() => setField('difficulty', d)} className={`flex-1 px-4 py-2 rounded-full capitalize text-label-md transition-all ${
+                  form.difficulty === d ? 'bg-primary text-white shadow-sm' : 'bg-surface-container-low text-on-surface-variant'
+                }`}>
+                  {d}
+                </button>
+              ))}
+            </div>
+          </Group>
+
+          <Group label="Problem Statement">
+            <textarea value={form.problem_statement} onChange={(e) => setField('problem_statement', e.target.value)} rows={3} placeholder="What the student needs to accomplish..." className="admin-input" />
+          </Group>
+
+          <Group label="Input Spec (optional)">
+            <input value={form.input_spec} onChange={(e) => setField('input_spec', e.target.value)} placeholder="e.g. numbers = [4, 7, 2, 9, 3]" type="text" className="admin-input" />
+          </Group>
+
+          <Group label="Expected Output (admin only — never shown to students)">
+            <textarea value={form.expected_output} onChange={(e) => setField('expected_output', e.target.value)} rows={3} placeholder="Exact stdout the program must print to pass verification" className="admin-input font-mono text-sm" />
+          </Group>
+
+          <Group label="Starter Code (optional)">
+            <textarea value={form.starter_code} onChange={(e) => setField('starter_code', e.target.value)} rows={5} placeholder="# Initial code shown in the editor" className="admin-input font-mono text-sm" />
+          </Group>
+
+          {msg && (
+            <div className={`text-body-sm rounded-lg px-4 py-3 ${
+              msg.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                      : 'bg-error-container/40 text-error border border-error/20'
+            }`}>
+              {msg.text}
+            </div>
+          )}
+
+          <button type="submit" disabled={busy} className="bg-primary text-white text-label-md px-6 py-3 rounded-full shadow-sm hover:opacity-90 transition-all flex items-center justify-center gap-2 disabled:opacity-60">
+            <span className="material-symbols-outlined text-[20px]">{editingId ? 'save' : 'add'}</span>
+            {editingId ? 'Save Changes' : 'Add Task'}
+          </button>
+        </form>
+      </section>
+
+      <style>{`
+        .admin-input {
+          width: 100%;
+          background-color: #f2f3f9;
+          border: 1px solid transparent;
+          border-radius: 0.5rem;
+          padding: 0.75rem 1rem;
+          font-size: 16px;
+          line-height: 24px;
+          color: #191c20;
+          outline: none;
+          transition: all 0.15s;
+        }
+        .admin-input:focus {
+          background-color: #ffffff;
+          border-color: rgba(0, 74, 198, 0.3);
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function Group({ label, children }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="text-label-md text-on-surface-variant">{label}</label>
+      {children}
+    </div>
+  );
+}

@@ -14,6 +14,7 @@ class SubmissionRequest(BaseModel):
     code: str
     attempt_number: int = 1
     passed: bool = False
+    skipped: bool = False
 
 
 @router.post("")
@@ -27,6 +28,7 @@ def create_submission(req: SubmissionRequest):
             "code": req.code,
             "attempt_number": req.attempt_number,
             "passed": req.passed,
+            "skipped": req.skipped,
             "timestamp": firestore.SERVER_TIMESTAMP,
         }
         ref = db.collection("submissions").add(record)

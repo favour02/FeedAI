@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { auth } from './firebase.js';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
@@ -7,9 +8,25 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+api.interceptors.request.use(async (config) => {
+  try {
+    const user = auth.currentUser;
+    if (user) {
+      const token = await user.getIdToken();
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  } catch {
+    /* ignore */
+  }
+  return config;
+});
+
 export const tasksApi = {
   list: () => api.get('/api/tasks').then((r) => r.data),
-  random: (category) => api.get(`/api/tasks/random/${encodeURIComponent(category)}`).then((r) => r.data),
+  random: (category, excludeIds = []) => {
+    const params = excludeIds.length ? `?exclude=${excludeIds.join(',')}` : '';
+    return api.get(`/api/tasks/random/${encodeURIComponent(category)}${params}`).then((r) => r.data);
+  },
   get: (id) => api.get(`/api/tasks/${id}`).then((r) => r.data),
 };
 
@@ -32,6 +49,10 @@ export const adminApi = {
   createTask: (payload) => api.post('/api/admin/tasks', payload).then((r) => r.data),
   updateTask: (id, payload) => api.put(`/api/admin/tasks/${id}`, payload).then((r) => r.data),
   deleteTask: (id) => api.delete(`/api/admin/tasks/${id}`).then((r) => r.data),
+  listUsers: () => api.get('/api/admin/users').then((r) => r.data),
+  userSubmissions: (uid) => api.get(`/api/admin/users/${uid}/submissions`).then((r) => r.data),
+  userFeedback: (uid) => api.get(`/api/admin/users/${uid}/feedback`).then((r) => r.data),
+  deleteUser: (uid) => api.delete(`/api/admin/users/${uid}`).then((r) => r.data),
 };
 
 export const authApi = {

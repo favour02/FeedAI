@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar.jsx';
 import Navbar from '../components/Navbar.jsx';
 import FeedbackCard from '../components/FeedbackCard.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { submissionsApi } from '../services/api.js';
-import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../services/firebase.js';
 
 const CATEGORY_COLORS = {
@@ -16,13 +17,35 @@ const CATEGORY_COLORS = {
   'Algorithms': 'bg-primary',
 };
 
+function statusOf(attempts) {
+  if (attempts.some((a) => a.passed)) return { kind: 'passed', label: 'Passed' };
+  if (attempts.some((a) => a.skipped)) return { kind: 'skipped', label: 'Skipped' };
+  return { kind: 'in_progress', label: 'In progress' };
+}
+
+const STATUS_STYLE = {
+  passed: 'text-emerald-600',
+  skipped: 'text-amber-600',
+  in_progress: 'text-on-surface-variant',
+};
+
+const STATUS_ICON = {
+  passed: 'check_circle',
+  skipped: 'skip_next',
+  in_progress: 'edit_note',
+};
+
 export default function Submissions() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [filter, setFilter] = useState('');
   const [loading, setLoading] = useState(true);
-  const [openItem, setOpenItem] = useState(null);
-  const [openFeedback, setOpenFeedback] = useState(null);
+
+  // Modal state
+  const [openGroup, setOpenGroup] = useState(null);
+  const [feedbackList, setFeedbackList] = useState([]);
+  const [selectedAttempt, setSelectedAttempt] = useState(null);
   const [fetchingFb, setFetchingFb] = useState(false);
 
   useEffect(() => {
@@ -33,47 +56,69 @@ export default function Submissions() {
       .finally(() => setLoading(false));
   }, [user]);
 
+  // Group submissions by task_id; collect all attempts per group
+  const groups = useMemo(() => {
+    const m = new Map();
+    for (const it of items) {
+      const key = it.task_id;
+      if (!m.has(key)) m.set(key, { task_id: it.task_id, task_title: it.task_title, category: it.category, attempts: [] });
+      m.get(key).attempts.push(it);
+    }
+    // Sort each group's attempts oldest-first so attempt 1 is first
+    for (const g of m.values()) {
+      g.attempts.sort((a, b) => (a.timestamp || '').localeCompare(b.timestamp || ''));
+      // Effective attempt count = number of run-clicks until first pass (inclusive). If never passed, total runs (non-skip).
+      const passIdx = g.attempts.findIndex((a) => a.passed);
+      const runs = g.attempts.filter((a) => !a.skipped);
+      g.attemptsCount = passIdx >= 0 ? runs.slice(0, runs.findIndex((a) => a.passed) + 1).length : runs.length;
+      g.status = statusOf(g.attempts);
+      g.latestTimestamp = g.attempts[g.attempts.length - 1]?.timestamp || '';
+      // Snapshot of last code for "View Submission"
+      g.latestCode = g.attempts[g.attempts.length - 1]?.code || '';
+    }
+    return Array.from(m.values()).sort((a, b) => (b.latestTimestamp || '').localeCompare(a.latestTimestamp || ''));
+  }, [items]);
+
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter((it) =>
-      (it.task_title || '').toLowerCase().includes(q) ||
-      (it.category || '').toLowerCase().includes(q)
+    if (!q) return groups;
+    return groups.filter((g) =>
+      (g.task_title || '').toLowerCase().includes(q) ||
+      (g.category || '').toLowerCase().includes(q)
     );
-  }, [items, filter]);
+  }, [groups, filter]);
 
-  const openFeedbackModal = async (submission) => {
-    setOpenItem(submission);
-    setOpenFeedback(null);
+  const openFeedbackModal = async (group) => {
+    setOpenGroup(group);
+    setFeedbackList([]);
+    setSelectedAttempt(null);
     setFetchingFb(true);
     try {
-      const q = query(
+      const qFb = query(
         collection(db, 'feedback_records'),
-        where('submission_id', '==', submission.id),
-        limit(1),
+        where('user_id', '==', user.uid),
+        where('task_id', '==', group.task_id),
       );
-      let snap = await getDocs(q);
-      if (snap.empty) {
-        const fallback = query(
-          collection(db, 'feedback_records'),
-          where('user_id', '==', user.uid),
-          where('task_id', '==', submission.task_id),
-        );
-        snap = await getDocs(fallback);
-      }
-      const docs = snap.docs.map((d) => d.data());
-      docs.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
-      setOpenFeedback(docs[0] || null);
+      const snap = await getDocs(qFb);
+      const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      docs.sort((a, b) => (a.timestamp?.seconds || 0) - (b.timestamp?.seconds || 0));
+      setFeedbackList(docs);
+      if (docs.length) setSelectedAttempt(docs.length - 1);
     } catch {
-      setOpenFeedback(null);
+      setFeedbackList([]);
     } finally {
       setFetchingFb(false);
     }
   };
 
   const closeModal = () => {
-    setOpenItem(null);
-    setOpenFeedback(null);
+    setOpenGroup(null);
+    setFeedbackList([]);
+    setSelectedAttempt(null);
+  };
+
+  const viewSubmission = (group) => {
+    navigate(`/assessment/${group.task_id}`, { state: { resumeCode: group.latestCode } });
   };
 
   return (
@@ -85,7 +130,7 @@ export default function Submissions() {
           <div className="mb-8">
             <h3 className="text-headline-md text-on-surface">Review your past work</h3>
             <p className="text-body-md text-on-surface-variant mt-1">
-              Access detailed AI feedback and guidance from your previous learning attempts.
+              Each row is one task. View Feedback opens all feedback received on that task; View Submission lets you continue editing.
             </p>
           </div>
 
@@ -108,58 +153,55 @@ export default function Submissions() {
             <div className="text-center py-16 bg-white rounded-xl border border-outline-variant">
               <span className="material-symbols-outlined text-outline text-5xl mb-3 block">history</span>
               <p className="text-body-md text-on-surface-variant">
-                {items.length === 0 ? 'No submissions yet. Run some code on the assessment page!' : 'No submissions match that filter.'}
+                {groups.length === 0 ? 'No submissions yet. Run some code on the assessment page!' : 'No submissions match that filter.'}
               </p>
             </div>
           ) : (
             <div className="space-y-4">
               <div className="px-6 mb-2 hidden md:grid grid-cols-12 gap-4 items-center">
-                <div className="col-span-4"><span className="text-[10px] font-semibold tracking-wider text-on-surface-variant/50 uppercase">Task</span></div>
-                <div className="col-span-3"><span className="text-[10px] font-semibold tracking-wider text-on-surface-variant/50 uppercase">Topic</span></div>
-                <div className="col-span-2 text-center"><span className="text-[10px] font-semibold tracking-wider text-on-surface-variant/50 uppercase">Submitted</span></div>
-                <div className="col-span-1 text-center"><span className="text-[10px] font-semibold tracking-wider text-on-surface-variant/50 uppercase">Attempt</span></div>
-                <div className="col-span-2 text-right"><span className="text-[10px] font-semibold tracking-wider text-on-surface-variant/50 uppercase">Action</span></div>
+                <div className="col-span-3"><HeaderLabel>Task</HeaderLabel></div>
+                <div className="col-span-2"><HeaderLabel>Topic</HeaderLabel></div>
+                <div className="col-span-2 text-center"><HeaderLabel>Submitted</HeaderLabel></div>
+                <div className="col-span-1 text-center"><HeaderLabel>Attempts</HeaderLabel></div>
+                <div className="col-span-4 text-right"><HeaderLabel>Action</HeaderLabel></div>
               </div>
 
-              {filtered.map((it) => {
-                const color = CATEGORY_COLORS[it.category] || 'bg-primary';
-                const date = it.timestamp ? new Date(it.timestamp).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+              {filtered.map((g) => {
+                const color = CATEGORY_COLORS[g.category] || 'bg-primary';
+                const date = g.latestTimestamp ? new Date(g.latestTimestamp).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
                 return (
-                  <div key={it.id} className="group bg-white border border-outline-variant rounded-xl hover:border-primary transition-all duration-300 shadow-sm relative overflow-hidden flex items-center p-6">
+                  <div key={g.task_id} className="group bg-white border border-outline-variant rounded-xl hover:border-primary transition-all duration-300 shadow-sm relative overflow-hidden flex items-center p-6">
                     <div className={`absolute left-0 top-0 bottom-0 w-1 ${color}`}></div>
                     <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                      <div className="col-span-4">
-                        <p className="text-label-sm text-primary uppercase tracking-wider mb-1">{it.category}</p>
-                        <h4 className="text-headline-sm text-on-surface">{it.task_title}</h4>
-                      </div>
                       <div className="col-span-3">
-                        <span className="text-body-md text-on-surface">
-                          {it.passed ? (
-                            <span className="inline-flex items-center gap-1 text-emerald-600">
-                              <span className="material-symbols-outlined text-[16px]">check_circle</span>
-                              Passed
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-on-surface-variant">
-                              <span className="material-symbols-outlined text-[16px]">edit_note</span>
-                              In progress
-                            </span>
-                          )}
+                        <p className="text-label-sm text-primary uppercase tracking-wider mb-1">{g.category}</p>
+                        <h4 className="text-headline-sm text-on-surface">{g.task_title}</h4>
+                      </div>
+                      <div className="col-span-2">
+                        <span className={`inline-flex items-center gap-1 ${STATUS_STYLE[g.status.kind]}`}>
+                          <span className="material-symbols-outlined text-[16px]">{STATUS_ICON[g.status.kind]}</span>
+                          {g.status.label}
                         </span>
                       </div>
                       <div className="col-span-2 text-center">
                         <span className="text-body-md text-on-surface">{date}</span>
                       </div>
                       <div className="col-span-1 flex flex-col items-center">
-                        <span className="text-[10px] font-medium text-on-surface-variant/60 uppercase">Attempt</span>
-                        <span className="text-lg font-bold text-on-surface">{it.attempt_number || 1}</span>
+                        <span className="text-[10px] font-medium text-on-surface-variant/60 uppercase">Attempts</span>
+                        <span className="text-lg font-bold text-on-surface">{g.attemptsCount}</span>
                       </div>
-                      <div className="col-span-2 flex justify-end">
+                      <div className="col-span-4 flex justify-end gap-2 flex-wrap">
                         <button
-                          onClick={() => openFeedbackModal(it)}
-                          className="bg-primary text-white w-36 py-2 rounded-full text-label-md hover:bg-primary-container transition-colors"
+                          onClick={() => openFeedbackModal(g)}
+                          className="bg-primary text-white px-4 py-2 rounded-full text-label-md hover:bg-primary-container transition-colors"
                         >
                           View Feedback
+                        </button>
+                        <button
+                          onClick={() => viewSubmission(g)}
+                          className="bg-white border border-primary text-primary px-4 py-2 rounded-full text-label-md hover:bg-primary/5 transition-colors"
+                        >
+                          View Submission
                         </button>
                       </div>
                     </div>
@@ -172,34 +214,62 @@ export default function Submissions() {
       </div>
 
       {/* Feedback modal */}
-      {openItem && (
+      {openGroup && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={closeModal}>
           <div className="bg-white rounded-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-8 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-6">
               <div>
-                <p className="text-label-sm text-primary uppercase tracking-wider mb-1">{openItem.category}</p>
-                <h3 className="text-headline-md text-on-surface">{openItem.task_title}</h3>
+                <p className="text-label-sm text-primary uppercase tracking-wider mb-1">{openGroup.category}</p>
+                <h3 className="text-headline-md text-on-surface">{openGroup.task_title}</h3>
               </div>
               <button onClick={closeModal} className="text-on-surface-variant hover:text-on-surface">
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
+
             {fetchingFb ? (
               <div className="text-center py-12 text-on-surface-variant">Loading feedback...</div>
-            ) : openFeedback ? (
-              <div className="space-y-4">
-                <FeedbackCard kind="whats_happening" body={openFeedback.whats_happening} />
-                <FeedbackCard kind="hint" body={openFeedback.hint} />
-                <FeedbackCard kind="think_about_this" body={openFeedback.think_about_this} />
+            ) : feedbackList.length === 0 ? (
+              <div className="text-center py-8 text-on-surface-variant">
+                No feedback was generated for this submission.
               </div>
             ) : (
-              <div className="text-center py-8 text-on-surface-variant">
-                No AI feedback was generated for this submission.
-              </div>
+              <>
+                <div className="mb-6">
+                  <label className="text-label-md text-on-surface-variant block mb-2">Choose attempt</label>
+                  <div className="flex flex-wrap gap-2">
+                    {feedbackList.map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setSelectedAttempt(i)}
+                        className={`px-4 py-2 rounded-full text-label-md transition-colors ${
+                          selectedAttempt === i
+                            ? 'bg-primary text-white'
+                            : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
+                        }`}
+                      >
+                        Attempt {i + 1}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {selectedAttempt !== null && feedbackList[selectedAttempt] && (
+                  <div className="space-y-4">
+                    <FeedbackCard kind="whats_happening" body={feedbackList[selectedAttempt].whats_happening} />
+                    <FeedbackCard kind="hint" body={feedbackList[selectedAttempt].hint} />
+                    <FeedbackCard kind="think_about_this" body={feedbackList[selectedAttempt].think_about_this} />
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
       )}
     </div>
   );
+}
+
+function HeaderLabel({ children }) {
+  return <span className="text-[10px] font-semibold tracking-wider text-on-surface-variant/50 uppercase">{children}</span>;
 }

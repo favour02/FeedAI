@@ -9,6 +9,11 @@
   body {
     background-color: #f8f9ff;
     color: #191c20;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  html.dark body {
+    background-color: #0b1020;
+    color: #e7e8ee;
   }
   .material-symbols-outlined {
     font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -40,4 +45,35 @@
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
+  html.dark .layer-0 { background-color: #0b1020; }
+  html.dark .layer-1 {
+    background-color: #141a30;
+    border-color: #1f2742;
+    color: #e7e8ee;
+  }
+  html.dark .layer-2 {
+    background-color: #141a30;
+    color: #e7e8ee;
+    box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.4);
+  }
+  html.dark .glass-card {
+    background: #141a30;
+    border-color: #1f2742;
+    color: #e7e8ee;
+  }
+  html.dark .glass-header {
+    background: rgba(20, 26, 48, 0.85);
+    border-color: #1f2742;
+  }
+  html.dark input,
+  html.dark textarea,
+  html.dark select {
+    background-color: #1a2138 !important;
+    color: #e7e8ee !important;
+  }
+  html.dark .text-on-surface { color: #e7e8ee; }
+  html.dark .text-on-surface-variant { color: #a8acbf; }
+  html.dark .bg-white { background-color: #141a30; }
+  html.dark .bg-background { background-color: #0b1020; }
+  html.dark .border-outline-variant { border-color: #1f2742; }
 }

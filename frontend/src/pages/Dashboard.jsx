@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar.jsx';
 import Navbar from '../components/Navbar.jsx';
 import StatCard from '../components/StatCard.jsx';
 import CategoryCard from '../components/CategoryCard.jsx';
+import SuccessRatio from '../components/SuccessRatio.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { tasksApi, submissionsApi } from '../services/api.js';
 
@@ -13,7 +14,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const [counts, setCounts] = useState({});
-  const [stats, setStats] = useState({ submissions: 0, completed: 0, feedback: 0 });
+  const [submissions, setSubmissions] = useState([]);
   const [assigning, setAssigning] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -25,37 +26,56 @@ export default function Dashboard() {
         if (!alive) return;
         const m = {};
         CATEGORIES.forEach((c) => (m[c] = 0));
-        tasks.forEach((t) => {
-          if (m[t.category] != null) m[t.category] += 1;
-        });
+        tasks.forEach((t) => { if (m[t.category] != null) m[t.category] += 1; });
         setCounts(m);
-      } catch {
-        if (alive) setCounts(Object.fromEntries(CATEGORIES.map((c) => [c, 0])));
-      }
+      } catch { /* ignore */ }
 
-      try {
-        if (user?.uid) {
+      if (user?.uid) {
+        try {
           const subs = await submissionsApi.list(user.uid);
-          if (!alive) return;
-          const passed = subs.filter((s) => s.passed).length;
-          setStats({
-            submissions: subs.length,
-            completed: passed,
-            feedback: profile?.feedback_count ?? 0,
-          });
-        }
-      } catch {
-        /* swallow */
+          if (alive) setSubmissions(subs);
+        } catch { /* ignore */ }
       }
     })();
     return () => { alive = false; };
-  }, [user, profile]);
+  }, [user]);
+
+  // Derive everything we display from the raw submissions
+  const stats = useMemo(() => {
+    const completedTaskIds = new Set(submissions.filter((s) => s.passed).map((s) => s.task_id));
+    const runs = submissions.filter((s) => !s.skipped);
+    return {
+      completed: completedTaskIds.size,
+      submissions: runs.length,
+      feedback: profile?.feedback_count ?? 0,
+      runsPassed: runs.filter((s) => s.passed).length,
+      runsTotal: runs.length,
+    };
+  }, [submissions, profile]);
+
+  const byCategory = useMemo(() => {
+    const m = new Map();
+    CATEGORIES.forEach((c) => m.set(c, { category: c, passed: 0, total: 0 }));
+    for (const s of submissions) {
+      if (s.skipped) continue;
+      const bucket = m.get(s.category);
+      if (!bucket) continue;
+      bucket.total += 1;
+      if (s.passed) bucket.passed += 1;
+    }
+    return Array.from(m.values()).filter((c) => c.total > 0);
+  }, [submissions]);
+
+  const completedTaskIds = useMemo(
+    () => [...new Set(submissions.filter((s) => s.passed).map((s) => s.task_id))],
+    [submissions],
+  );
 
   const onCategoryClick = async (category) => {
     setErrorMsg('');
     setAssigning(category);
     try {
-      const task = await tasksApi.random(category);
+      const task = await tasksApi.random(category, completedTaskIds);
       navigate(`/assessment/${task.id}`, { state: { task } });
     } catch (err) {
       setErrorMsg(err.response?.data?.detail || `No tasks available in ${category} yet.`);
@@ -89,7 +109,7 @@ export default function Dashboard() {
           <div className="mb-8">
             <h3 className="text-headline-md text-on-surface mb-2">Start a New Task</h3>
             <p className="text-body-md text-on-surface-variant mb-6">
-              Click any topic and we will randomly assign you a task from that category.
+              Click any topic and we will randomly assign you a task from that category. Tasks you've already passed are skipped.
             </p>
             {errorMsg && (
               <div className="mb-4 text-body-sm text-error bg-error-container/40 border border-error/20 rounded-lg px-4 py-3">
@@ -98,7 +118,7 @@ export default function Dashboard() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             {CATEGORIES.map((c) => (
               <CategoryCard
                 key={c}
@@ -108,6 +128,14 @@ export default function Dashboard() {
                 onClick={() => onCategoryClick(c)}
               />
             ))}
+          </div>
+
+          <div className="mb-16">
+            <SuccessRatio
+              passed={stats.runsPassed}
+              total={stats.runsTotal}
+              byCategory={byCategory}
+            />
           </div>
         </main>
       </div>

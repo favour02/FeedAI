@@ -1,8 +1,6 @@
-import { useAuth } from '../hooks/useAuth.jsx';
+import ProfileMenu from './ProfileMenu.jsx';
 
 export default function Navbar({ title }) {
-  const { profile, user } = useAuth();
-  const name = profile?.full_name || user?.email || 'Student';
   return (
     <header className="glass-header sticky top-0 z-10 h-16 flex justify-between items-center px-margin-mobile md:px-margin-desktop border-b border-outline-variant">
       <div className="flex items-center gap-2">
@@ -15,12 +13,7 @@ export default function Navbar({ title }) {
           </>
         )}
       </div>
-      <div className="flex items-center gap-4">
-        <span className="text-label-md text-on-surface-variant hidden sm:block">{name}</span>
-        <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
-          <span className="material-symbols-outlined text-primary text-base">person</span>
-        </div>
-      </div>
+      <ProfileMenu />
     </header>
   );
 }

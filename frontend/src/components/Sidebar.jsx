@@ -1,15 +1,15 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
 
-const items = [
-  { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
-  { to: '/submissions', label: 'Previous Submissions', icon: 'history' },
-  { to: '/admin', label: 'Admin Question Bank', icon: 'admin_panel_settings' },
-];
-
 export default function Sidebar() {
-  const { logout } = useAuth();
+  const { logout, isAdmin } = useAuth();
   const navigate = useNavigate();
+
+  const items = [
+    { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
+    { to: '/submissions', label: 'Previous Submissions', icon: 'history' },
+    isAdmin && { to: '/admin', label: 'Admin Panel', icon: 'admin_panel_settings' },
+  ].filter(Boolean);
 
   const handleLogout = async () => {
     await logout();

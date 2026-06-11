@@ -35,6 +35,16 @@ def request_feedback(req: FeedbackRequest):
         }
         ref = db.collection("feedback_records").add(record)
         feedback["id"] = ref[1].id
+
+        # Bump counter on user profile
+        if req.user_id:
+            try:
+                db.collection("users").document(req.user_id).update({
+                    "feedback_count": firestore.Increment(1)
+                })
+            except Exception:
+                pass
+
         return feedback
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

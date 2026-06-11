@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
-import { useTheme } from '../hooks/useTheme.jsx';
 
 export default function ProfileMenu() {
   const { user, profile, logout, isAdmin } = useAuth();
-  const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -52,23 +50,8 @@ export default function ProfileMenu() {
           </div>
 
           <button
-            onClick={toggle}
-            className="w-full flex items-center justify-between px-4 py-3 hover:bg-surface-container-low transition-colors text-left"
-          >
-            <span className="flex items-center gap-3 text-body-md text-on-surface">
-              <span className="material-symbols-outlined text-[20px]">
-                {theme === 'dark' ? 'light_mode' : 'dark_mode'}
-              </span>
-              {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-            </span>
-            <span className="text-label-sm text-on-surface-variant">
-              {theme === 'dark' ? 'On' : 'Off'}
-            </span>
-          </button>
-
-          <button
             onClick={onLogout}
-            className="w-full flex items-center gap-3 px-4 py-3 hover:bg-error/10 transition-colors text-left border-t border-outline-variant/40"
+            className="w-full flex items-center gap-3 px-4 py-3 hover:bg-error/10 transition-colors text-left"
           >
             <span className="material-symbols-outlined text-[20px] text-error">logout</span>
             <span className="text-body-md text-error">Sign out</span>

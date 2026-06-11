@@ -5,12 +5,19 @@ import Navbar from '../components/Navbar.jsx';
 import StatCard from '../components/StatCard.jsx';
 import CategoryCard from '../components/CategoryCard.jsx';
 import SuccessRatio from '../components/SuccessRatio.jsx';
+import AdminDashboard from './AdminDashboard.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { tasksApi, submissionsApi } from '../services/api.js';
 
 const CATEGORIES = ['Data Structures', 'Functions', 'Control Flow', 'Strings', 'File Handling', 'Algorithms'];
 
 export default function Dashboard() {
+  const { isAdmin } = useAuth();
+  if (isAdmin) return <AdminDashboard />;
+  return <StudentDashboard />;
+}
+
+function StudentDashboard() {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const [counts, setCounts] = useState({});
@@ -40,7 +47,11 @@ export default function Dashboard() {
     return () => { alive = false; };
   }, [user]);
 
-  // Derive everything we display from the raw submissions
+  const totalTasksInBank = useMemo(
+    () => Object.values(counts).reduce((sum, n) => sum + n, 0),
+    [counts],
+  );
+
   const stats = useMemo(() => {
     const completedTaskIds = new Set(submissions.filter((s) => s.passed).map((s) => s.task_id));
     const runs = submissions.filter((s) => !s.skipped);
@@ -48,23 +59,21 @@ export default function Dashboard() {
       completed: completedTaskIds.size,
       submissions: runs.length,
       feedback: profile?.feedback_count ?? 0,
-      runsPassed: runs.filter((s) => s.passed).length,
-      runsTotal: runs.length,
+      runs: runs.length,
     };
   }, [submissions, profile]);
 
   const byCategory = useMemo(() => {
     const m = new Map();
-    CATEGORIES.forEach((c) => m.set(c, { category: c, passed: 0, total: 0 }));
+    CATEGORIES.forEach((c) => m.set(c, { category: c, runs: 0, totalTasks: counts[c] ?? 0 }));
     for (const s of submissions) {
       if (s.skipped) continue;
       const bucket = m.get(s.category);
       if (!bucket) continue;
-      bucket.total += 1;
-      if (s.passed) bucket.passed += 1;
+      bucket.runs += 1;
     }
-    return Array.from(m.values()).filter((c) => c.total > 0);
-  }, [submissions]);
+    return Array.from(m.values()).filter((c) => c.totalTasks > 0);
+  }, [submissions, counts]);
 
   const completedTaskIds = useMemo(
     () => [...new Set(submissions.filter((s) => s.passed).map((s) => s.task_id))],
@@ -132,8 +141,8 @@ export default function Dashboard() {
 
           <div className="mb-16">
             <SuccessRatio
-              passed={stats.runsPassed}
-              total={stats.runsTotal}
+              runs={stats.runs}
+              totalTasks={totalTasksInBank}
               byCategory={byCategory}
             />
           </div>

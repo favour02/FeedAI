@@ -7,7 +7,7 @@ export default function Sidebar() {
 
   const items = [
     { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
-    { to: '/submissions', label: 'Previous Submissions', icon: 'history' },
+    !isAdmin && { to: '/submissions', label: 'Previous Submissions', icon: 'history' },
     isAdmin && { to: '/admin', label: 'Admin Panel', icon: 'admin_panel_settings' },
   ].filter(Boolean);
 

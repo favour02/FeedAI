@@ -1,6 +1,6 @@
 export default function StatCard({ icon, label, value }) {
   return (
-    <div className="layer-1 p-6 flex items-start gap-4 border-l-4 border-l-primary">
+    <div className="layer-1 p-6 flex items-start gap-4">
       <div className="bg-primary/10 p-3 rounded-full text-primary flex items-center justify-center">
         <span className="material-symbols-outlined icon-fill">{icon}</span>
       </div>

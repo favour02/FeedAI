@@ -6,5 +6,7 @@ Final year capstone project — Obafemi Awolowo University.
 
 See `CLAUDE.md` for full project specification.
 
+PATHNAME TO PROJECT: '/Users/user/Documents/Ai formattive feedback system/FeedAI'
+
 Backend running: cd backend && uvicorn main:app --reload --port 8000
-Frontedn runnng: cd frontend && npm run dev
+Fronted runnng: cd frontend && npm run dev

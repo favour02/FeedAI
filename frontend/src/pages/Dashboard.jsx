@@ -7,9 +7,8 @@ import CategoryCard from '../components/CategoryCard.jsx';
 import SuccessRatio from '../components/SuccessRatio.jsx';
 import AdminDashboard from './AdminDashboard.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
+import useCategories from '../hooks/useCategories.js';
 import { tasksApi, submissionsApi } from '../services/api.js';
-
-const CATEGORIES = ['Data Structures', 'Functions', 'Control Flow', 'Strings', 'File Handling', 'Algorithms'];
 
 export default function Dashboard() {
   const { isAdmin } = useAuth();
@@ -20,6 +19,7 @@ export default function Dashboard() {
 function StudentDashboard() {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
+  const { categories: CATEGORIES } = useCategories();
   const [counts, setCounts] = useState({});
   const [submissions, setSubmissions] = useState([]);
   const [assigning, setAssigning] = useState(null);

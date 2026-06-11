@@ -3,27 +3,25 @@ import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar.jsx';
 import Navbar from '../components/Navbar.jsx';
 import StatCard from '../components/StatCard.jsx';
-import { adminApi, tasksApi } from '../services/api.js';
-
-const CATEGORIES = ['Data Structures', 'Functions', 'Control Flow', 'Strings', 'File Handling', 'Algorithms'];
+import { adminApi, categoriesApi, tasksApi } from '../services/api.js';
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
-  const [stats, setStats] = useState({ users: 0, tasks: 0, categories: CATEGORIES.length });
+  const [stats, setStats] = useState({ users: 0, tasks: 0, categories: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
       try {
-        const [users, tasks] = await Promise.all([
+        const [users, tasks, cats] = await Promise.all([
           adminApi.listUsers().catch(() => []),
           tasksApi.list().catch(() => []),
+          categoriesApi.list().catch(() => []),
         ]);
-        const usedCategories = new Set(tasks.map((t) => t.category).filter(Boolean));
         setStats({
           users: users.length,
           tasks: tasks.length,
-          categories: usedCategories.size || CATEGORIES.length,
+          categories: cats.length,
         });
       } finally {
         setLoading(false);

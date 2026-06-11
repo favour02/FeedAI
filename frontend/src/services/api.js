@@ -59,4 +59,10 @@ export const authApi = {
   register: (payload) => api.post('/api/auth/register', payload).then((r) => r.data),
 };
 
+export const categoriesApi = {
+  list: () => api.get('/api/categories').then((r) => r.data),
+  create: (name) => api.post('/api/categories', { name }).then((r) => r.data),
+  remove: (name) => api.delete(`/api/categories/${encodeURIComponent(name)}`).then((r) => r.data),
+};
+
 export default api;

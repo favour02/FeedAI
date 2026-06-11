@@ -32,6 +32,28 @@ def create_submission(req: SubmissionRequest):
             "timestamp": firestore.SERVER_TIMESTAMP,
         }
         ref = db.collection("submissions").add(record)
+
+        # Denormalize counts onto the user profile so admin lists stay cheap
+        if req.user_id and not req.skipped:
+            try:
+                user_ref = db.collection("users").document(req.user_id)
+                updates = {"total_submissions": firestore.Increment(1)}
+                if req.passed:
+                    # Only count this task as "completed" if the user hadn't already passed it
+                    prior_pass = list(
+                        db.collection("submissions")
+                          .where("user_id", "==", req.user_id)
+                          .where("task_id", "==", req.task_id)
+                          .where("passed", "==", True)
+                          .limit(2)
+                          .stream()
+                    )
+                    if len(prior_pass) <= 1:
+                        updates["tasks_completed"] = firestore.Increment(1)
+                user_ref.update(updates)
+            except Exception:
+                pass
+
         return {"id": ref[1].id, **{k: v for k, v in record.items() if k != "timestamp"}}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

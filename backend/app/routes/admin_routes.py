@@ -6,10 +6,8 @@ from app.services.auth_service import require_admin
 
 router = APIRouter()
 
-VALID_CATEGORIES = {
-    "Data Structures", "Functions", "Control Flow",
-    "Strings", "File Handling", "Algorithms",
-}
+def _valid_categories() -> set[str]:
+    return {s.id for s in db.collection("categories").stream()}
 
 
 class TaskCreate(BaseModel):
@@ -33,8 +31,11 @@ class TaskUpdate(BaseModel):
 
 
 def _validate_category(cat: str | None):
-    if cat is not None and cat not in VALID_CATEGORIES:
-        raise HTTPException(status_code=400, detail=f"Invalid category. Must be one of {sorted(VALID_CATEGORIES)}")
+    if cat is None:
+        return
+    valid = _valid_categories()
+    if cat not in valid:
+        raise HTTPException(status_code=400, detail=f"Invalid category. Must be one of {sorted(valid)}")
 
 
 # ----- Tasks (admin) -----
@@ -89,15 +90,12 @@ def _serialize_ts(ts):
 
 @router.get("/users")
 def list_users(_admin=Depends(require_admin)):
-    """List every registered user with summary stats."""
+    """List every registered user. Reads only the users collection (no N+1)."""
     snaps = db.collection("users").stream()
     users = []
     for s in snaps:
         d = s.to_dict() or {}
         uid = d.get("uid") or s.id
-        sub_snaps = list(db.collection("submissions").where("user_id", "==", uid).stream())
-        total = len(sub_snaps)
-        passed = sum(1 for x in sub_snaps if (x.to_dict() or {}).get("passed"))
         users.append({
             "uid": uid,
             "full_name": d.get("full_name", ""),
@@ -106,8 +104,8 @@ def list_users(_admin=Depends(require_admin)):
             "email": d.get("email", ""),
             "role": d.get("role", "student"),
             "created_at": _serialize_ts(d.get("created_at")),
-            "tasks_completed": passed,
-            "total_submissions": total,
+            "tasks_completed": d.get("tasks_completed", 0),
+            "total_submissions": d.get("total_submissions", 0),
             "feedback_count": d.get("feedback_count", 0),
         })
     users.sort(key=lambda u: u.get("created_at") or "", reverse=True)

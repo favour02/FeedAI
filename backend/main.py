@@ -11,6 +11,7 @@ from app.routes import (
     submission_routes,
     verification_routes,
     admin_routes,
+    category_routes,
 )
 
 app = FastAPI(title="FeedAI Backend", version="1.0.0")
@@ -29,6 +30,7 @@ app.include_router(feedback_routes.router, prefix="/api/feedback", tags=["feedba
 app.include_router(submission_routes.router, prefix="/api/submissions", tags=["submissions"])
 app.include_router(verification_routes.router, prefix="/api/verify", tags=["verify"])
 app.include_router(admin_routes.router, prefix="/api/admin", tags=["admin"])
+app.include_router(category_routes.router, prefix="/api/categories", tags=["categories"])
 
 
 @app.get("/")

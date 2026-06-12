@@ -52,6 +52,21 @@ function StudentDashboard() {
     [counts],
   );
 
+  // Number of UNPASSED tasks per category, used for the category card count
+  const remainingByCategory = useMemo(() => {
+    const passedByCat = {};
+    CATEGORIES.forEach((c) => (passedByCat[c] = new Set()));
+    for (const s of submissions) {
+      if (!s.passed) continue;
+      if (passedByCat[s.category]) passedByCat[s.category].add(s.task_id);
+    }
+    const out = {};
+    CATEGORIES.forEach((c) => {
+      out[c] = Math.max(0, (counts[c] ?? 0) - passedByCat[c].size);
+    });
+    return out;
+  }, [submissions, counts]);
+
   const stats = useMemo(() => {
     const completedTaskIds = new Set(submissions.filter((s) => s.passed).map((s) => s.task_id));
     const runs = submissions.filter((s) => !s.skipped);
@@ -139,7 +154,7 @@ function StudentDashboard() {
               <CategoryCard
                 key={c}
                 category={c}
-                count={counts[c] ?? 0}
+                count={remainingByCategory[c] ?? 0}
                 loading={assigning === c}
                 onClick={() => onCategoryClick(c)}
               />

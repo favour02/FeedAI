@@ -9,7 +9,7 @@ if GEMINI_API_KEY:
 
 MODEL_NAME = "gemini-3.1-flash-lite"
 TEMPERATURE = 0.4
-MAX_WORDS = 300
+MAX_WORDS = 150
 
 
 def _build_prompt(retrieved_entries: list[dict], task_statement: str, student_code: str) -> str:
@@ -31,10 +31,10 @@ STRICT RULES:
 - Never write a complete or near-complete solution.
 - Never output a code block longer than 3 lines, and prefer no code blocks at all.
 - Never use phrases like "the correct code is", "here is the answer", or "the solution is".
-- Each section should read like 2–4 full English sentences (about 60–90 words).
-- Use full, flowing prose — natural English, not bullet points or terse fragments.
-- Tone: warm, scholarly, and conversational. Phrases like "As you may have noticed", "It is important to be aware that", "Once you have considered this, you can then…" are welcome.
-- Total length across all three sections must stay under {MAX_WORDS} words.
+- Each section should be 1–2 sentences (about 25–40 words). Keep it tight.
+- Use natural English prose, not bullet points.
+- Tone: warm, scholarly, conversational — but concise.
+- Total length across all three sections MUST stay under {MAX_WORDS} words.
 
 TASK THE STUDENT IS WORKING ON:
 {task_statement}
@@ -49,9 +49,9 @@ RELEVANT NOTES FROM THE KNOWLEDGE BASE:
 
 Now write your feedback. Respond with ONLY a JSON object in this exact shape (no markdown fences, no commentary outside the JSON):
 {{
-  "whats_happening": "A narrative paragraph (2–4 sentences) describing what the student's code is currently doing or where it has gone off track. Walk through the logic in natural English so the student can follow your reasoning.",
-  "hint": "A narrative paragraph (2–4 sentences) gently steering the student toward what to change. Refer to the specific structures they have written (loops, variables, conditions) without spelling out the fix.",
-  "think_about_this": "A narrative paragraph (2–4 sentences) ending with an open question that pushes the student to reflect on the underlying concept, edge cases, or a better approach."
+  "whats_happening": "1–2 sentences describing what the student's code is currently doing or where it has gone off track. Plain, natural English.",
+  "hint": "1–2 sentences gently nudging the student toward what to change, referring to the structures they wrote. No solutions.",
+  "think_about_this": "1–2 sentences ending with one open question that pushes the student to reflect on the underlying concept."
 }}
 """
 

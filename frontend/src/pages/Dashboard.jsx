@@ -89,7 +89,12 @@ function StudentDashboard() {
       const task = await tasksApi.random(category, completedTaskIds);
       navigate(`/assessment/${task.id}`, { state: { task } });
     } catch (err) {
-      setErrorMsg(err.response?.data?.detail || `No tasks available in ${category} yet.`);
+      const status = err.response?.status;
+      if (status === 409) {
+        setErrorMsg(`🎉 You've already passed every ${category} task. Pick another category.`);
+      } else {
+        setErrorMsg(err.response?.data?.detail || `No tasks available in ${category} yet.`);
+      }
       setAssigning(null);
     }
   };

@@ -170,7 +170,12 @@ export default function Assessment() {
       exclude.push(task.id);
       const next = await tasksApi.random(task.category, exclude);
       navigate(`/assessment/${next.id}`, { state: { task: next } });
-    } catch {
+    } catch (err) {
+      if (err?.response?.status === 409) {
+        alert(`You've already passed every ${task.category} task. Returning to the dashboard.`);
+        navigate('/dashboard');
+        return;
+      }
       setNavBusy(false);
     }
   };
@@ -182,7 +187,12 @@ export default function Assessment() {
       const exclude = await getCompletedTaskIds();
       const next = await tasksApi.random(task.category, exclude);
       navigate(`/assessment/${next.id}`, { state: { task: next } });
-    } catch {
+    } catch (err) {
+      if (err?.response?.status === 409) {
+        alert(`Amazing — you've passed every ${task.category} task! Pick another category from the dashboard.`);
+        navigate('/dashboard');
+        return;
+      }
       setNavBusy(false);
     }
   };

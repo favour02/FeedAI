@@ -21,14 +21,17 @@ def list_tasks():
 @router.get("/random/{category}")
 def random_task(category: str, exclude: str = Query(default="")):
     excluded_ids = {x for x in exclude.split(",") if x}
-    query = db.collection("tasks").where("category", "==", category)
-    snaps = [s for s in query.stream() if s.id not in excluded_ids]
-    if not snaps:
-        # If everything is excluded, fall back to any task in category
-        snaps = list(db.collection("tasks").where("category", "==", category).stream())
-        if not snaps:
-            raise HTTPException(status_code=404, detail=f"No tasks for category '{category}'")
-    chosen = random.choice(snaps)
+    all_in_category = list(db.collection("tasks").where("category", "==", category).stream())
+    if not all_in_category:
+        raise HTTPException(status_code=404, detail=f"No tasks in category '{category}'")
+    available = [s for s in all_in_category if s.id not in excluded_ids]
+    if not available:
+        # User has already passed every task in this category — do NOT re-assign
+        raise HTTPException(
+            status_code=409,
+            detail=f"You've passed every task in {category}. Try another category!",
+        )
+    chosen = random.choice(available)
     return _strip_expected({**chosen.to_dict(), "id": chosen.id})
 
 

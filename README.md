@@ -2,9 +2,9 @@
 
 AI-powered formative feedback system for open-ended Python programming assessments.
 
-Final year capstone project — Obafemi Awolowo University.
+Final year project — Obafemi Awolowo University.
 
-See `CLAUDE.md` for full project specification.
+See `anakytics.md` for full project specification.
 
 PATHNAME TO PROJECT: '/Users/user/Documents/Ai formattive feedback system/FeedAI'
 

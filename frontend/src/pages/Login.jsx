@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../services/firebase.js';
 import Logo from '../components/Logo.jsx';
 
@@ -10,10 +10,12 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [resetMsg, setResetMsg] = useState('');
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setResetMsg('');
     setBusy(true);
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
@@ -24,6 +26,23 @@ export default function Login() {
         : err.message);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const onForgot = async () => {
+    setError('');
+    setResetMsg('');
+    const addr = email.trim();
+    if (!addr) {
+      setError('Enter your email above first, then click Forgot password?');
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, addr);
+      setResetMsg(`If an account exists for ${addr}, a reset link has been sent. Check your inbox (and spam folder).`);
+    } catch (err) {
+      if (err.code === 'auth/invalid-email') setError('That email address is not valid.');
+      else setError(err.message);
     }
   };
 
@@ -63,6 +82,13 @@ export default function Login() {
             <div className="space-y-2">
               <div className="flex justify-between items-center px-1">
                 <label className="text-label-md text-on-surface-variant block" htmlFor="password">Password</label>
+                <button
+                  type="button"
+                  onClick={onForgot}
+                  className="text-label-sm text-primary hover:underline"
+                >
+                  Forgot password?
+                </button>
               </div>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-on-surface-variant group-focus-within:text-primary">
@@ -79,6 +105,12 @@ export default function Login() {
                 />
               </div>
             </div>
+
+            {resetMsg && (
+              <div className="text-body-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-3">
+                {resetMsg}
+              </div>
+            )}
 
             {error && (
               <div className="text-body-sm text-error bg-error-container/40 border border-error/20 rounded-lg px-4 py-3">

@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
@@ -16,9 +17,22 @@ from app.routes import (
 
 app = FastAPI(title="FeedAI Backend", version="1.0.0")
 
+# Build allowlist:
+#   - localhost dev URLs (Vite + uvicorn)
+#   - any *.vercel.app domain (matched via regex below)
+#   - extra origins from CORS_ORIGINS env var, comma-separated
+_default_allowed = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+]
+_extra = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+_allowed_origins = _default_allowed + _extra
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_allowed_origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

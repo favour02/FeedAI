@@ -19,7 +19,13 @@ export default function CategoryCard({ category, count, onClick, loading }) {
         <span className="material-symbols-outlined text-3xl">{s.icon}</span>
       </div>
       <h4 className="text-headline-sm text-on-surface mb-1">{category}</h4>
-      <p className="text-body-sm text-on-surface-variant mb-6">{count} tasks available</p>
+      <p className="text-body-sm text-on-surface-variant mb-6">
+        {count == null ? (
+          <span className="inline-block h-4 w-24 rounded bg-surface-container animate-pulse align-middle" />
+        ) : (
+          `${count} tasks available`
+        )}
+      </p>
       <span className="text-label-md text-primary flex items-center gap-1 mt-auto">
         {loading ? 'Assigning…' : 'Assign me a task'}{' '}
         <span className="material-symbols-outlined text-sm">arrow_forward</span>

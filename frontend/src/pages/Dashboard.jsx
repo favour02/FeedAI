@@ -20,32 +20,54 @@ function StudentDashboard() {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const { categories: CATEGORIES } = useCategories();
-  const [counts, setCounts] = useState({});
-  const [submissions, setSubmissions] = useState([]);
+
+  // Warm-start counts and submissions from the cache for this user so the
+  // dashboard shows the correct numbers instantly on reload. The cache is
+  // refreshed silently in the background after the API responses arrive.
+  const cacheKey = user?.uid ? `feedai-dash-${user.uid}` : null;
+  const cached = useMemo(() => {
+    if (!cacheKey) return null;
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }, [cacheKey]);
+
+  const [counts, setCounts] = useState(() => cached?.counts || {});
+  const [submissions, setSubmissions] = useState(() => cached?.submissions || []);
+  const [dataReady, setDataReady] = useState(!!cached);
   const [assigning, setAssigning] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
+    if (!user?.uid) return;
     let alive = true;
     (async () => {
       try {
-        const tasks = await tasksApi.list();
+        // Fetch both in parallel so the card numbers update in one shot.
+        const [tasks, subs] = await Promise.all([
+          tasksApi.list().catch(() => []),
+          submissionsApi.list(user.uid).catch(() => []),
+        ]);
         if (!alive) return;
+
         const m = {};
         CATEGORIES.forEach((c) => (m[c] = 0));
         tasks.forEach((t) => { if (m[t.category] != null) m[t.category] += 1; });
-        setCounts(m);
-      } catch { /* ignore */ }
 
-      if (user?.uid) {
-        try {
-          const subs = await submissionsApi.list(user.uid);
-          if (alive) setSubmissions(subs);
-        } catch { /* ignore */ }
-      }
+        setCounts(m);
+        setSubmissions(subs);
+        setDataReady(true);
+
+        if (cacheKey) {
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ counts: m, submissions: subs }));
+          } catch { /* ignore quota errors */ }
+        }
+      } catch { /* swallow */ }
     })();
     return () => { alive = false; };
-  }, [user]);
+  }, [user, cacheKey, CATEGORIES]);
 
   const totalTasksInBank = useMemo(
     () => Object.values(counts).reduce((sum, n) => sum + n, 0),
@@ -154,7 +176,7 @@ function StudentDashboard() {
               <CategoryCard
                 key={c}
                 category={c}
-                count={remainingByCategory[c] ?? 0}
+                count={dataReady ? (remainingByCategory[c] ?? 0) : null}
                 loading={assigning === c}
                 onClick={() => onCategoryClick(c)}
               />

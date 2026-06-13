@@ -28,6 +28,11 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
+      // Mark loading on every auth transition so ProtectedRoute/Dashboard
+      // wait for the Firestore profile (and the admin role) before deciding
+      // which screen to render. Without this, the StudentDashboard flashes
+      // briefly when an admin signs in.
+      setLoading(true);
       setUser(u);
       await loadProfile(u);
       setLoading(false);

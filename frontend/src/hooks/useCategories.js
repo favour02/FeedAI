@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { categoriesApi } from '../services/api.js';
 
-const FALLBACK = ['Data Structures', 'Functions', 'Control Flow', 'Strings', 'File Handling', 'Algorithms'];
+// Sorted alphabetically to match what the backend returns —
+// prevents a visible reorder when the API response replaces the fallback.
+const FALLBACK = ['Algorithms', 'Control Flow', 'Data Structures', 'File Handling', 'Functions', 'Strings'];
 
 export default function useCategories() {
   const [categories, setCategories] = useState(FALLBACK);

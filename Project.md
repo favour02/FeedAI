@@ -77,12 +77,6 @@ tasks — question bank with category and difficulty
 submissions — student code submissions
 feedback_records — generated feedback history
 
-## Model Usage
-Opus: Assessment page, RAG pipeline, 
-  Gemini integration, Firebase Auth wiring
-Sonnet: Login, Register, Dashboard, 
-  Submissions, small fixes
-
 ## Categories
 Data Structures, Functions, Control Flow, 
 Strings, File Handling, Algorithms

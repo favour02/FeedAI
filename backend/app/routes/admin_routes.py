@@ -101,6 +101,7 @@ def list_users(_admin=Depends(require_admin)):
             "full_name": d.get("full_name", ""),
             "student_id": d.get("student_id", ""),
             "department": d.get("department", ""),
+            "level": d.get("level", ""),
             "email": d.get("email", ""),
             "role": d.get("role", "student"),
             "created_at": _serialize_ts(d.get("created_at")),

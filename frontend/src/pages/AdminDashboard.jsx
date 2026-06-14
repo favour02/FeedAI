@@ -1,33 +1,56 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar.jsx';
 import Navbar from '../components/Navbar.jsx';
 import StatCard from '../components/StatCard.jsx';
-import { adminApi, categoriesApi, tasksApi } from '../services/api.js';
+import { adminApi, tasksApi } from '../services/api.js';
+import { useAuth } from '../hooks/useAuth.jsx';
+
+const CATEGORIES = ['Data Structures', 'Functions', 'Control Flow', 'Strings', 'File Handling', 'Algorithms'];
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
-  const [stats, setStats] = useState({ users: 0, tasks: 0, categories: 0 });
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+
+  // Warm-start from localStorage so the cards show real numbers instantly
+  const cacheKey = user?.uid ? `feedai-admin-dash-${user.uid}` : null;
+  const cached = useMemo(() => {
+    if (!cacheKey) return null;
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }, [cacheKey]);
+
+  const [stats, setStats] = useState(
+    () => cached || { users: null, tasks: null, categories: null },
+  );
 
   useEffect(() => {
+    let alive = true;
     (async () => {
       try {
-        const [users, tasks, cats] = await Promise.all([
+        const [users, tasks] = await Promise.all([
           adminApi.listUsers().catch(() => []),
           tasksApi.list().catch(() => []),
-          categoriesApi.list().catch(() => []),
         ]);
-        setStats({
+        if (!alive) return;
+        const usedCategories = new Set(tasks.map((t) => t.category).filter(Boolean));
+        const fresh = {
           users: users.length,
           tasks: tasks.length,
-          categories: cats.length,
-        });
-      } finally {
-        setLoading(false);
-      }
+          categories: usedCategories.size || CATEGORIES.length,
+        };
+        setStats(fresh);
+        if (cacheKey) {
+          try { localStorage.setItem(cacheKey, JSON.stringify(fresh)); } catch { /* ignore */ }
+        }
+      } catch { /* swallow */ }
     })();
-  }, []);
+    return () => { alive = false; };
+  }, [cacheKey]);
+
+  const display = (v) => (v == null ? '—' : v);
 
   return (
     <div className="flex min-h-screen bg-background text-on-surface">
@@ -45,9 +68,9 @@ export default function AdminDashboard() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <StatCard icon="group" label="Total Users" value={loading ? '—' : stats.users} />
-            <StatCard icon="quiz" label="Total Questions" value={loading ? '—' : stats.tasks} />
-            <StatCard icon="category" label="Total Categories" value={loading ? '—' : stats.categories} />
+            <StatCard icon="group" label="Total Users" value={display(stats.users)} />
+            <StatCard icon="quiz" label="Total Questions" value={display(stats.tasks)} />
+            <StatCard icon="category" label="Total Categories" value={display(stats.categories)} />
           </div>
 
           <div className="layer-1 p-6">

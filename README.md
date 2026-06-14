@@ -4,8 +4,7 @@ AI-powered formative feedback system for open-ended Python programming assessmen
 
 Final year project — Obafemi Awolowo University.
 
-See `anakytics.md` for full project specification.
-
+See `anakytics.md` for full project specificatio
 PATHNAME TO PROJECT: '/Users/user/Documents/Ai formattive feedback system/FeedAI'
 
 Backend running: cd backend && uvicorn main:app --reload --port 8000

@@ -202,6 +202,9 @@ export default function Assessment() {
     return [task.input_spec];
   }, [task]);
 
+  // Mobile view toggle: instructions/feedback vs editor/output
+  const [mobileView, setMobileView] = useState('instructions');
+
   // Resizable output panel
   const [outputHeight, setOutputHeight] = useState(() => {
     try {
@@ -247,42 +250,61 @@ export default function Assessment() {
 
   return (
     <div className="flex flex-col h-screen bg-background text-on-surface overflow-hidden">
-      <header className="h-14 flex items-center justify-between px-6 border-b border-outline-variant bg-white shrink-0">
-        <div className="flex items-center gap-3">
+      <header className="h-14 flex items-center justify-between px-3 md:px-6 border-b border-outline-variant bg-white shrink-0 gap-2">
+        <div className="flex items-center gap-2 md:gap-3 min-w-0">
           <button
             onClick={() => navigate('/dashboard')}
-            className="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors"
+            className="flex items-center gap-1 text-on-surface-variant hover:text-primary transition-colors"
           >
             <span className="material-symbols-outlined text-[20px]">arrow_back</span>
-            <span className="text-label-md">Back</span>
+            <span className="text-label-md hidden sm:inline">Back</span>
           </button>
-          <div className="h-6 w-px bg-outline-variant/50"></div>
+          <div className="h-6 w-px bg-outline-variant/50 hidden sm:block"></div>
           <Logo size="sm" />
           {task && (
-            <span className="bg-surface-container px-3 py-1 rounded-full text-label-sm text-on-surface-variant ml-2">
+            <span className="bg-surface-container px-2 py-0.5 md:px-3 md:py-1 rounded-full text-label-sm text-on-surface-variant truncate">
               {task.category}
             </span>
           )}
         </div>
-        <div className="text-label-sm text-on-surface-variant">
-          {pyo.ready ? (
-            <span className="text-emerald-600 flex items-center gap-1">
-              <span className="material-symbols-outlined text-[16px]">check_circle</span>
-              Python ready
-            </span>
-          ) : pyo.error ? (
-            <span className="text-error">Python load failed</span>
-          ) : (
+        <div className="text-label-sm text-on-surface-variant shrink-0">
+          {!pyo.ready && !pyo.error && (
             <span className="flex items-center gap-1">
               <span className="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>
-              Loading Python...
+              <span className="hidden sm:inline">Loading Python...</span>
             </span>
           )}
         </div>
       </header>
 
-      <main className="flex-1 flex overflow-hidden">
-        <section className="w-full md:w-[35%] bg-surface-container-lowest flex flex-col border-r border-outline-variant overflow-y-auto">
+      {/* Mobile-only view toggle */}
+      <div className="md:hidden flex bg-white border-b border-outline-variant shrink-0">
+        <button
+          onClick={() => setMobileView('instructions')}
+          className={`flex-1 py-3 text-label-md flex items-center justify-center gap-2 border-b-2 transition-colors ${
+            mobileView === 'instructions'
+              ? 'border-primary text-primary font-bold'
+              : 'border-transparent text-on-surface-variant'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[20px]">description</span>
+          Task
+        </button>
+        <button
+          onClick={() => setMobileView('editor')}
+          className={`flex-1 py-3 text-label-md flex items-center justify-center gap-2 border-b-2 transition-colors ${
+            mobileView === 'editor'
+              ? 'border-primary text-primary font-bold'
+              : 'border-transparent text-on-surface-variant'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[20px]">code</span>
+          Code
+        </button>
+      </div>
+
+      <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
+        <section className={`${mobileView === 'editor' ? 'hidden' : 'flex'} md:flex w-full md:w-[35%] bg-surface-container-lowest flex-col border-r border-outline-variant overflow-y-auto`}>
           <div className="p-8 flex-1">
             <h1 className="text-headline-sm text-on-surface flex items-center justify-between mb-6">
               <span>Project Instructions</span>
@@ -359,7 +381,7 @@ export default function Assessment() {
           </div>
         </section>
 
-        <section className="hidden md:flex flex-col w-[65%] bg-[#0F172A] relative">
+        <section className={`${mobileView === 'instructions' ? 'hidden' : 'flex'} md:flex flex-col w-full md:w-[65%] bg-[#0F172A] relative`}>
           <div className="flex items-center justify-between bg-[#1E293B] border-b border-[#334155] px-4 h-12 shrink-0">
             <div className="flex gap-1 h-full">
               <button className="px-4 h-full flex items-center text-label-md text-white border-b-2 border-primary bg-[#0F172A]">
@@ -410,50 +432,53 @@ export default function Assessment() {
             </div>
           </div>
 
-          <div className="bg-[#0F172A] border-t border-[#334155] flex items-center justify-between px-6 py-4 shrink-0">
+          <div className="bg-[#0F172A] border-t border-[#334155] flex items-center justify-between px-3 md:px-6 py-3 md:py-4 shrink-0">
             <div className="flex flex-col w-full gap-2">
-              <div className="flex justify-center">
+              <div className="flex justify-center text-center">
                 <span className="text-[#94A3B8] text-label-sm">
                   {canAdvance ? 'Great work — Next Task is unlocked!' : 'Run your code successfully to unlock the next task'}
                 </span>
               </div>
-              <div className="flex items-center justify-between w-full">
+              <div className="flex items-center justify-between w-full gap-2 flex-wrap">
                 <button
                   onClick={handleReset}
-                  className="text-[#94A3B8] hover:text-white transition-colors flex items-center justify-center w-10 h-10 rounded-full hover:bg-[#1E293B]"
+                  className="text-[#94A3B8] hover:text-white transition-colors flex items-center justify-center w-10 h-10 rounded-full hover:bg-[#1E293B] shrink-0"
                   title="Reset to starter code"
                 >
                   <span className="material-symbols-outlined">restart_alt</span>
                 </button>
 
-                <div className="flex gap-3">
+                <div className="flex gap-2 md:gap-3 flex-wrap justify-end">
                   <button
                     onClick={handleRun}
                     disabled={running || !pyo.ready}
-                    className="px-6 py-2 rounded-full border border-white text-white text-label-md hover:bg-white/10 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-3 md:px-6 py-2 rounded-full border border-white text-white text-label-md hover:bg-white/10 transition-colors flex items-center gap-1 md:gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <span className="material-symbols-outlined text-[20px]">play_arrow</span>
-                    {running ? 'Running...' : 'Run Code'}
+                    <span className="hidden sm:inline">{running ? 'Running...' : 'Run Code'}</span>
+                    <span className="sm:hidden">Run</span>
                   </button>
                   <button
                     onClick={handleGetFeedback}
                     disabled={feedbackBusy}
-                    className="px-6 py-2 rounded-full bg-primary text-white text-label-md hover:bg-primary-container transition-colors shadow-sm flex items-center gap-2 disabled:opacity-60"
+                    className="px-3 md:px-6 py-2 rounded-full bg-primary text-white text-label-md hover:bg-primary-container transition-colors shadow-sm flex items-center gap-1 md:gap-2 disabled:opacity-60"
                   >
                     <span className="material-symbols-outlined text-[20px]">auto_awesome</span>
-                    Get Feedback
+                    <span className="hidden sm:inline">Get Feedback</span>
+                    <span className="sm:hidden">Feedback</span>
                   </button>
                   <button
                     onClick={handleNextTask}
                     disabled={!canAdvance || navBusy}
-                    className={`px-6 py-2 rounded-full text-white text-label-md transition-all shadow-sm flex items-center gap-2 ${
+                    className={`px-3 md:px-6 py-2 rounded-full text-white text-label-md transition-all shadow-sm flex items-center gap-1 md:gap-2 ${
                       canAdvance
                         ? 'bg-[#10B981] hover:opacity-90 cursor-pointer'
                         : 'bg-[#1E293B] text-[#475569] cursor-not-allowed'
                     }`}
                   >
                     <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
-                    Next Task
+                    <span className="hidden sm:inline">Next Task</span>
+                    <span className="sm:hidden">Next</span>
                   </button>
                 </div>
               </div>

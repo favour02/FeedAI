@@ -167,11 +167,9 @@ export default function Submissions() {
               </div>
 
               {filtered.map((g) => {
-                const color = CATEGORY_COLORS[g.category] || 'bg-primary';
                 const date = g.latestTimestamp ? new Date(g.latestTimestamp).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
                 return (
-                  <div key={g.task_id} className="group bg-white border border-outline-variant rounded-xl hover:border-primary transition-all duration-300 shadow-sm relative overflow-hidden flex items-center p-6">
-                    <div className={`absolute left-0 top-0 bottom-0 w-1 ${color}`}></div>
+                  <div key={g.task_id} className="group bg-white border border-outline-variant rounded-xl hover:border-primary transition-all duration-300 shadow-sm flex items-center p-6">
                     <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                       <div className="col-span-3">
                         <p className="text-label-sm text-primary uppercase tracking-wider mb-1">{g.category}</p>

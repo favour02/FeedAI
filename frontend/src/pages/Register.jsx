@@ -10,6 +10,7 @@ export default function Register() {
   const [fullName, setFullName] = useState('');
   const [studentId, setStudentId] = useState('');
   const [department, setDepartment] = useState('');
+  const [level, setLevel] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
@@ -45,6 +46,7 @@ export default function Register() {
         full_name: fullName.trim(),
         student_id: trimmedId,
         department: department.trim(),
+        level: level.trim(),
         email: email.trim(),
         created_at: serverTimestamp(),
         tasks_completed: 0,
@@ -77,6 +79,7 @@ export default function Register() {
             <Field id="fullname" label="Full Name" icon="person" placeholder="Alex Johnson" value={fullName} onChange={setFullName} required />
             <Field id="student-id" label="Student ID" icon="badge" placeholder="CSC/2020/001" value={studentId} onChange={setStudentId} required />
             <Field id="department" label="Department" icon="school" placeholder="Computer Science" value={department} onChange={setDepartment} required />
+            <Field id="level" label="Level" icon="stairs" placeholder="e.g. 400" value={level} onChange={setLevel} required />
             <Field id="email" type="email" label="University Email" icon="alternate_email" placeholder="alex.j@university.edu" value={email} onChange={setEmail} required />
 
             <div className="space-y-2">

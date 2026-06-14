@@ -22,15 +22,21 @@ export default function ManageStudentsTab() {
 
   useEffect(() => { refresh(); }, []);
 
+  // Admins shouldn't appear in the Manage Students list
+  const students = useMemo(
+    () => users.filter((u) => (u.role || 'student') !== 'admin'),
+    [users],
+  );
+
   const filtered = useMemo(() => {
     const q = filter.trim().toLowerCase();
-    if (!q) return users;
-    return users.filter((u) =>
+    if (!q) return students;
+    return students.filter((u) =>
       (u.full_name || '').toLowerCase().includes(q) ||
       (u.email || '').toLowerCase().includes(q) ||
       (u.student_id || '').toLowerCase().includes(q)
     );
-  }, [users, filter]);
+  }, [students, filter]);
 
   const onDelete = async (u) => {
     if (!confirm(`Permanently delete ${u.full_name || u.email}? This removes their auth account, submissions, and feedback.`)) return;
@@ -46,7 +52,7 @@ export default function ManageStudentsTab() {
     <div className="p-margin-mobile md:p-margin-desktop max-w-container-max mx-auto">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-headline-lg text-on-surface">Manage Students</h1>
-        <span className="text-body-sm text-on-surface-variant">{users.length} users</span>
+        <span className="text-body-sm text-on-surface-variant">{students.length} students</span>
       </div>
 
       <div className="relative mb-6">

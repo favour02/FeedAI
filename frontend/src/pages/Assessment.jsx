@@ -313,8 +313,8 @@ export default function Assessment() {
         </button>
       </div>
 
-      <main className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        <section className={`${mobileView === 'editor' ? 'hidden' : 'flex'} md:flex w-full md:w-[35%] bg-surface-container-lowest flex-col border-r border-outline-variant overflow-y-auto`}>
+      <main className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
+        <section className={`${mobileView === 'editor' ? 'hidden' : 'flex'} md:flex flex-1 md:flex-none w-full md:w-[35%] min-h-0 bg-surface-container-lowest flex-col border-r border-outline-variant overflow-y-auto`}>
           <div className="p-8 flex-1">
             <h1 className="text-headline-sm text-on-surface flex items-center justify-between mb-6">
               <span>Project Instructions</span>
@@ -391,7 +391,7 @@ export default function Assessment() {
           </div>
         </section>
 
-        <section className={`${mobileView === 'instructions' ? 'hidden' : 'flex'} md:flex flex-col w-full md:w-[65%] bg-[#0F172A] relative`}>
+        <section className={`${mobileView === 'instructions' ? 'hidden' : 'flex'} md:flex flex-col flex-1 md:flex-none w-full md:w-[65%] min-h-0 bg-[#0F172A] relative`}>
           <div className="flex items-center justify-between bg-[#1E293B] border-b border-[#334155] px-4 h-12 shrink-0">
             <div className="flex gap-1 h-full">
               <button className="px-4 h-full flex items-center text-label-md text-white border-b-2 border-primary bg-[#0F172A]">

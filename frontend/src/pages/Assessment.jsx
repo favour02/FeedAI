@@ -205,6 +205,16 @@ export default function Assessment() {
   // Mobile view toggle: instructions/feedback vs editor/output
   const [mobileView, setMobileView] = useState('instructions');
 
+  // Track viewport so we can clamp output panel height on small screens
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   // Resizable output panel
   const [outputHeight, setOutputHeight] = useState(() => {
     try {
@@ -249,7 +259,7 @@ export default function Assessment() {
   }, [outputHeight]);
 
   return (
-    <div className="flex flex-col h-screen bg-background text-on-surface overflow-hidden">
+    <div className="flex flex-col h-screen md:h-screen bg-background text-on-surface overflow-hidden" style={{ height: '100dvh' }}>
       <header className="h-14 flex items-center justify-between px-3 md:px-6 border-b border-outline-variant bg-white shrink-0 gap-2">
         <div className="flex items-center gap-2 md:gap-3 min-w-0">
           <button
@@ -413,7 +423,7 @@ export default function Assessment() {
             <div
               onMouseDown={onDragStart}
               onTouchStart={onDragStart}
-              className="h-1.5 bg-[#334155] hover:bg-primary cursor-row-resize shrink-0 relative group"
+              className="h-1.5 bg-[#334155] hover:bg-primary cursor-row-resize shrink-0 relative group hidden md:block"
               title="Drag to resize output"
             >
               <div className="absolute inset-x-0 -top-1 -bottom-1 flex items-center justify-center pointer-events-none">
@@ -421,9 +431,12 @@ export default function Assessment() {
               </div>
             </div>
 
+            {/* Mobile-only short divider (no drag — keeps layout predictable) */}
+            <div className="md:hidden h-px bg-[#334155] shrink-0"></div>
+
             <div
               className="bg-[#182132] border-t border-[#334155] flex flex-col shrink-0"
-              style={{ height: `${outputHeight}px` }}
+              style={{ height: isMobile ? '120px' : `${outputHeight}px` }}
             >
               <div className="bg-[#1E293B] border-b border-[#334155] px-4 py-1.5 flex items-center gap-2">
                 <span className="text-label-sm text-[#94A3B8] uppercase tracking-wider">Output</span>
@@ -434,7 +447,7 @@ export default function Assessment() {
 
           <div className="bg-[#0F172A] border-t border-[#334155] flex items-center justify-between px-3 md:px-6 py-3 md:py-4 shrink-0">
             <div className="flex flex-col w-full gap-2">
-              <div className="flex justify-center text-center">
+              <div className="hidden md:flex justify-center text-center">
                 <span className="text-[#94A3B8] text-label-sm">
                   {canAdvance ? 'Great work — Next Task is unlocked!' : 'Run your code successfully to unlock the next task'}
                 </span>

@@ -1,11 +1,11 @@
 const STYLES = {
-  'Classes & Objects': { bg: 'bg-indigo-50', text: 'text-indigo-500', icon: 'category' },
-  'Data Structures': { bg: 'bg-blue-50', text: 'text-blue-500', icon: 'data_object' },
-  'Functions': { bg: 'bg-green-50', text: 'text-green-500', icon: 'functions' },
-  'Control Flow': { bg: 'bg-orange-50', text: 'text-orange-500', icon: 'loop' },
-  'Strings': { bg: 'bg-purple-50', text: 'text-purple-500', icon: 'text_fields' },
-  'File Handling': { bg: 'bg-teal-50', text: 'text-teal-500', icon: 'draft' },
-  'Algorithms': { bg: 'bg-red-50', text: 'text-red-500', icon: 'psychology' },
+  'Introduction': { bg: 'bg-blue-50', text: 'text-blue-500', icon: 'menu_book' },
+  'Python Statements Construction': { bg: 'bg-amber-50', text: 'text-amber-500', icon: 'data_object' },
+  'Python Program Control': { bg: 'bg-orange-50', text: 'text-orange-500', icon: 'loop' },
+  'Strings, Lists, Tuple and Dictionaries': { bg: 'bg-purple-50', text: 'text-purple-500', icon: 'text_fields' },
+  'Functions in Python': { bg: 'bg-green-50', text: 'text-green-500', icon: 'functions' },
+  'Object Oriented Programming in Python': { bg: 'bg-indigo-50', text: 'text-indigo-500', icon: 'category' },
+  'Python File Processing Operations': { bg: 'bg-teal-50', text: 'text-teal-500', icon: 'draft' },
 };
 
 export default function CategoryCard({ category, count, onClick, loading }) {

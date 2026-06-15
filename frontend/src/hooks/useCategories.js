@@ -3,7 +3,15 @@ import { categoriesApi } from '../services/api.js';
 
 // Sorted alphabetically to match what the backend returns —
 // prevents a visible reorder when the API response replaces the fallback.
-const FALLBACK = ['Algorithms', 'Control Flow', 'Data Structures', 'File Handling', 'Functions', 'Strings'];
+const FALLBACK = [
+  'Functions in Python',
+  'Introduction',
+  'Object Oriented Programming in Python',
+  'Python File Processing Operations',
+  'Python Program Control',
+  'Python Statements Construction',
+  'Strings, Lists, Tuple and Dictionaries',
+];
 
 export default function useCategories() {
   const [categories, setCategories] = useState(FALLBACK);

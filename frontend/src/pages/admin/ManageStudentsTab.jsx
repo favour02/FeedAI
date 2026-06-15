@@ -86,7 +86,7 @@ export default function ManageStudentsTab() {
       ) : (
         <>
           {/* Desktop table */}
-          <div className="hidden md:block bg-white border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+          <div className="hidden md:block bg-white border border-outline-variant rounded-xl shadow-sm">
             <table className="w-full">
               <thead className="bg-surface-container-low">
                 <tr>

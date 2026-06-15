@@ -16,11 +16,13 @@ def _normalize(text: str) -> str:
 
 @router.post("")
 def verify(req: VerifyRequest):
-    """Compare the student's executed output to the task's expected_output.
-    expected_output is never returned to the caller — only success: true/false."""
+    """If expected_output is set, do a strict match.
+    Otherwise (open-ended questions) any non-empty stdout counts as a pass."""
     snap = db.collection("tasks").document(req.task_id).get()
     if not snap.exists:
         raise HTTPException(status_code=404, detail="Task not found")
-    expected = (snap.to_dict() or {}).get("expected_output", "")
-    success = _normalize(req.student_output) == _normalize(expected)
-    return {"success": success}
+    expected_norm = _normalize((snap.to_dict() or {}).get("expected_output", ""))
+    student_norm = _normalize(req.student_output)
+    if expected_norm:
+        return {"success": student_norm == expected_norm}
+    return {"success": bool(student_norm)}

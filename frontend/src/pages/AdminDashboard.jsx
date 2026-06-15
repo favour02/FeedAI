@@ -3,16 +3,34 @@ import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar.jsx';
 import Navbar from '../components/Navbar.jsx';
 import StatCard from '../components/StatCard.jsx';
-import { adminApi, tasksApi } from '../services/api.js';
+import { adminApi, tasksApi, categoriesApi } from '../services/api.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 
-const CATEGORIES = ['Data Structures', 'Functions', 'Control Flow', 'Strings', 'File Handling', 'Algorithms'];
+const FALLBACK_CATEGORIES = [
+  'Introduction',
+  'Python Statements Construction',
+  'Python Program Control',
+  'Strings, Lists, Tuple and Dictionaries',
+  'Functions in Python',
+  'Object Oriented Programming in Python',
+  'Python File Processing Operations',
+];
+
+// Soft tinted pill colour per category for the per-category cards
+const CATEGORY_STYLE = {
+  'Introduction': { bg: 'bg-blue-50', text: 'text-blue-500', icon: 'menu_book' },
+  'Python Statements Construction': { bg: 'bg-amber-50', text: 'text-amber-500', icon: 'data_object' },
+  'Python Program Control': { bg: 'bg-orange-50', text: 'text-orange-500', icon: 'loop' },
+  'Strings, Lists, Tuple and Dictionaries': { bg: 'bg-purple-50', text: 'text-purple-500', icon: 'text_fields' },
+  'Functions in Python': { bg: 'bg-green-50', text: 'text-green-500', icon: 'functions' },
+  'Object Oriented Programming in Python': { bg: 'bg-indigo-50', text: 'text-indigo-500', icon: 'category' },
+  'Python File Processing Operations': { bg: 'bg-teal-50', text: 'text-teal-500', icon: 'draft' },
+};
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  // Warm-start from localStorage so the cards show real numbers instantly
   const cacheKey = user?.uid ? `feedai-admin-dash-${user.uid}` : null;
   const cached = useMemo(() => {
     if (!cacheKey) return null;
@@ -23,27 +41,41 @@ export default function AdminDashboard() {
   }, [cacheKey]);
 
   const [stats, setStats] = useState(
-    () => cached || { users: null, tasks: null, categories: null },
+    () => cached?.stats || { users: null, tasks: null, categories: null },
   );
+  const [perCategory, setPerCategory] = useState(() => cached?.perCategory || []);
 
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const [users, tasks] = await Promise.all([
+        const [users, tasks, cats] = await Promise.all([
           adminApi.listUsers().catch(() => []),
           tasksApi.list().catch(() => []),
+          categoriesApi.list().catch(() => []),
         ]);
         if (!alive) return;
-        const usedCategories = new Set(tasks.map((t) => t.category).filter(Boolean));
+
+        const catNames = cats.length ? cats.map((c) => c.name) : FALLBACK_CATEGORIES;
+        const countsByCat = {};
+        catNames.forEach((c) => (countsByCat[c] = 0));
+        tasks.forEach((t) => {
+          if (countsByCat[t.category] != null) countsByCat[t.category] += 1;
+        });
+        const perCat = catNames.map((c) => ({ category: c, count: countsByCat[c] }));
+
         const fresh = {
           users: users.length,
           tasks: tasks.length,
-          categories: usedCategories.size || CATEGORIES.length,
+          categories: catNames.length,
         };
         setStats(fresh);
+        setPerCategory(perCat);
+
         if (cacheKey) {
-          try { localStorage.setItem(cacheKey, JSON.stringify(fresh)); } catch { /* ignore */ }
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ stats: fresh, perCategory: perCat }));
+          } catch { /* ignore */ }
         }
       } catch { /* swallow */ }
     })();
@@ -67,10 +99,28 @@ export default function AdminDashboard() {
             </p>
           </div>
 
+          {/* Top-level totals */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             <StatCard icon="group" label="Total Users" value={display(stats.users)} />
             <StatCard icon="quiz" label="Total Questions" value={display(stats.tasks)} />
             <StatCard icon="category" label="Total Categories" value={display(stats.categories)} />
+          </div>
+
+          {/* Per-category question counts */}
+          <div className="mb-8">
+            <h3 className="text-headline-md text-on-surface mb-2">Questions by Category</h3>
+            <p className="text-body-md text-on-surface-variant mb-6">
+              How many tasks are currently registered under each category.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            {perCategory.length === 0
+              ? FALLBACK_CATEGORIES.map((c) => (
+                  <CategoryStatSkeleton key={c} category={c} />
+                ))
+              : perCategory.map((c) => (
+                  <CategoryStatCard key={c.category} category={c.category} count={c.count} />
+                ))}
           </div>
 
           <div className="layer-1 p-6">
@@ -104,6 +154,35 @@ export default function AdminDashboard() {
             </div>
           </div>
         </main>
+      </div>
+    </div>
+  );
+}
+
+function CategoryStatCard({ category, count }) {
+  const s = CATEGORY_STYLE[category] || { bg: 'bg-blue-50', text: 'text-blue-500', icon: 'category' };
+  return (
+    <div className="layer-1 p-6 flex items-start gap-4">
+      <div className={`${s.bg} ${s.text} p-3 rounded-full flex items-center justify-center`}>
+        <span className="material-symbols-outlined icon-fill">{s.icon}</span>
+      </div>
+      <div className="min-w-0">
+        <p className="text-label-sm text-on-surface-variant uppercase tracking-wider mb-1 truncate">{category}</p>
+        <p className="text-headline-lg text-on-surface">{count}</p>
+      </div>
+    </div>
+  );
+}
+
+function CategoryStatSkeleton({ category }) {
+  return (
+    <div className="layer-1 p-6 flex items-start gap-4">
+      <div className="bg-surface-container p-3 rounded-full flex items-center justify-center">
+        <span className="material-symbols-outlined text-on-surface-variant icon-fill">category</span>
+      </div>
+      <div className="min-w-0">
+        <p className="text-label-sm text-on-surface-variant uppercase tracking-wider mb-1 truncate">{category}</p>
+        <span className="inline-block h-7 w-12 rounded bg-surface-container animate-pulse"></span>
       </div>
     </div>
   );

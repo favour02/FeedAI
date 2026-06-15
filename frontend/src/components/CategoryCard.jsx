@@ -8,8 +8,10 @@ const STYLES = {
   'Python File Processing Operations': { bg: 'bg-teal-50', text: 'text-teal-500', icon: 'draft' },
 };
 
+const DEFAULT_STYLE = { bg: 'bg-blue-50', text: 'text-blue-500', icon: 'category' };
+
 export default function CategoryCard({ category, count, onClick, loading }) {
-  const s = STYLES[category] || STYLES['Algorithms'];
+  const s = STYLES[category] || DEFAULT_STYLE;
   return (
     <button
       onClick={onClick}

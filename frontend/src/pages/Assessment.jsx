@@ -353,7 +353,10 @@ export default function Assessment() {
                 </div>
               </div>
             ) : (
-              <p className="text-on-surface-variant">Loading task...</p>
+              <div className="flex flex-col items-center justify-center py-16 gap-3">
+                <span className="material-symbols-outlined animate-spin text-primary text-[40px]">progress_activity</span>
+                <p className="text-body-sm text-on-surface-variant">Loading task…</p>
+              </div>
             )}
           </div>
 
@@ -403,6 +406,12 @@ export default function Assessment() {
           </div>
 
           <div ref={splitRef} className="flex-1 flex flex-col min-h-0 relative">
+            {!task && (
+              <div className="absolute inset-0 z-10 bg-[#0F172A] flex flex-col items-center justify-center gap-3 pointer-events-none">
+                <span className="material-symbols-outlined animate-spin text-primary text-[40px]">progress_activity</span>
+                <p className="text-body-sm text-[#94A3B8]">Loading starter code…</p>
+              </div>
+            )}
             <div className="flex-1 min-h-0">
               <Editor
                 height="100%"

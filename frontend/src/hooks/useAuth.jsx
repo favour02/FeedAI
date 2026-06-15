@@ -45,9 +45,10 @@ export function AuthProvider({ children }) {
   const logout = () => signOut(auth);
 
   const isAdmin = (profile?.role || 'student') === 'admin';
+  const isSuperAdmin = !!profile?.is_super_admin;
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, logout, isAdmin, refreshProfile }}>
+    <AuthContext.Provider value={{ user, profile, loading, logout, isAdmin, isSuperAdmin, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );

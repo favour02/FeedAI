@@ -1,4 +1,5 @@
 const STYLES = {
+  'Classes & Objects': { bg: 'bg-indigo-50', text: 'text-indigo-500', icon: 'category' },
   'Data Structures': { bg: 'bg-blue-50', text: 'text-blue-500', icon: 'data_object' },
   'Functions': { bg: 'bg-green-50', text: 'text-green-500', icon: 'functions' },
   'Control Flow': { bg: 'bg-orange-50', text: 'text-orange-500', icon: 'loop' },

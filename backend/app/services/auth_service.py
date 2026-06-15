@@ -29,3 +29,12 @@ def require_admin(authorization: str | None = Header(default=None)) -> dict:
     if (user["profile"] or {}).get("role") != "admin":
         raise HTTPException(status_code=403, detail="Admin role required")
     return user
+
+
+def require_super_admin(authorization: str | None = Header(default=None)) -> dict:
+    """FastAPI dependency: only super admins can promote/demote other users."""
+    user = current_user(authorization)
+    profile = user["profile"] or {}
+    if not profile.get("is_super_admin"):
+        raise HTTPException(status_code=403, detail="Super admin role required")
+    return user

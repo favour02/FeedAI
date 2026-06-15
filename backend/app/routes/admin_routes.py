@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from firebase_admin import firestore, auth as fb_auth
 from app.services.firebase_service import db
-from app.services.auth_service import require_admin
+from app.services.auth_service import require_admin, require_super_admin
 
 router = APIRouter()
 
@@ -104,6 +104,7 @@ def list_users(_admin=Depends(require_admin)):
             "level": d.get("level", ""),
             "email": d.get("email", ""),
             "role": d.get("role", "student"),
+            "is_super_admin": bool(d.get("is_super_admin")),
             "created_at": _serialize_ts(d.get("created_at")),
             "tasks_completed": d.get("tasks_completed", 0),
             "total_submissions": d.get("total_submissions", 0),
@@ -137,6 +138,23 @@ def user_feedback(uid: str, _admin=Depends(require_admin)):
         out.append(d)
     out.sort(key=lambda x: x.get("timestamp") or "", reverse=True)
     return out
+
+
+class RoleUpdate(BaseModel):
+    role: str  # "admin" | "student"
+
+
+@router.put("/users/{uid}/role")
+def update_user_role(uid: str, req: RoleUpdate, admin=Depends(require_super_admin)):
+    if req.role not in ("admin", "student"):
+        raise HTTPException(status_code=400, detail="Role must be 'admin' or 'student'")
+    if uid == admin["uid"]:
+        raise HTTPException(status_code=400, detail="Super admins cannot change their own role here.")
+    doc_ref = db.collection("users").document(uid)
+    if not doc_ref.get().exists:
+        raise HTTPException(status_code=404, detail="User not found")
+    doc_ref.update({"role": req.role})
+    return {"uid": uid, "role": req.role}
 
 
 @router.delete("/users/{uid}")

@@ -53,6 +53,7 @@ export const adminApi = {
   userSubmissions: (uid) => api.get(`/api/admin/users/${uid}/submissions`).then((r) => r.data),
   userFeedback: (uid) => api.get(`/api/admin/users/${uid}/feedback`).then((r) => r.data),
   deleteUser: (uid) => api.delete(`/api/admin/users/${uid}`).then((r) => r.data),
+  updateUserRole: (uid, role) => api.put(`/api/admin/users/${uid}/role`, { role }).then((r) => r.data),
 };
 
 export const authApi = {

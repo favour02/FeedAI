@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { adminApi } from '../../services/api.js';
 import FeedbackCard from '../../components/FeedbackCard.jsx';
+import { useAuth } from '../../hooks/useAuth.jsx';
 
 export default function ManageStudentsTab() {
+  const { isSuperAdmin } = useAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('');
@@ -45,6 +47,17 @@ export default function ManageStudentsTab() {
       await refresh();
     } catch (err) {
       alert(err.response?.data?.detail || 'Delete failed.');
+    }
+  };
+
+  const onChangeRole = async (u, nextRole) => {
+    const verb = nextRole === 'admin' ? 'promote to admin' : 'demote to student';
+    if (!confirm(`Are you sure you want to ${verb} ${u.full_name || u.email}?`)) return;
+    try {
+      await adminApi.updateUserRole(u.uid, nextRole);
+      await refresh();
+    } catch (err) {
+      alert(err.response?.data?.detail || 'Role update failed.');
     }
   };
 
@@ -113,9 +126,7 @@ export default function ManageStudentsTab() {
                         <button onClick={() => setViewing(u)} className="p-2 text-on-surface-variant hover:bg-primary/10 hover:text-primary rounded-full transition-colors" title="View data">
                           <span className="material-symbols-outlined">visibility</span>
                         </button>
-                        <button onClick={() => onDelete(u)} className="p-2 text-error/80 hover:bg-error/10 rounded-full transition-colors" title="Delete user">
-                          <span className="material-symbols-outlined">delete</span>
-                        </button>
+                        <RowMenu user={u} isSuperAdmin={isSuperAdmin} onDelete={onDelete} onChangeRole={onChangeRole} />
                       </div>
                     </Td>
                   </tr>
@@ -156,10 +167,7 @@ export default function ManageStudentsTab() {
                     <span className="material-symbols-outlined text-[18px]">visibility</span>
                     View
                   </button>
-                  <button onClick={() => onDelete(u)} className="px-3 py-2 rounded-full border border-error/40 text-error text-label-sm hover:bg-error/5 flex items-center justify-center gap-1">
-                    <span className="material-symbols-outlined text-[18px]">delete</span>
-                    Delete
-                  </button>
+                  <RowMenu user={u} isSuperAdmin={isSuperAdmin} onDelete={onDelete} onChangeRole={onChangeRole} mobile />
                 </div>
               </div>
             ))}
@@ -168,6 +176,69 @@ export default function ManageStudentsTab() {
       )}
 
       {viewing && <UserDetailModal user={viewing} onClose={() => setViewing(null)} />}
+    </div>
+  );
+}
+
+function RowMenu({ user, isSuperAdmin, onDelete, onChangeRole, mobile = false }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onClick);
+    return () => document.removeEventListener('mousedown', onClick);
+  }, [open]);
+
+  const close = () => setOpen(false);
+  const isAdmin = user.role === 'admin';
+
+  const trigger = mobile ? (
+    <button
+      onClick={() => setOpen((v) => !v)}
+      className="px-3 py-2 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container-low flex items-center justify-center"
+      title="More options"
+    >
+      <span className="material-symbols-outlined">more_vert</span>
+    </button>
+  ) : (
+    <button
+      onClick={() => setOpen((v) => !v)}
+      className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors"
+      title="More options"
+    >
+      <span className="material-symbols-outlined">more_vert</span>
+    </button>
+  );
+
+  return (
+    <div ref={ref} className="relative inline-block">
+      {trigger}
+      {open && (
+        <div className="absolute right-0 mt-1 w-56 layer-2 z-30 overflow-hidden">
+          {isSuperAdmin && (
+            <button
+              onClick={() => { close(); onChangeRole(user, isAdmin ? 'student' : 'admin'); }}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low transition-colors text-left text-body-sm text-on-surface"
+            >
+              <span className="material-symbols-outlined text-[20px]">
+                {isAdmin ? 'person_remove' : 'shield_person'}
+              </span>
+              {isAdmin ? 'Demote to student' : 'Make admin'}
+            </button>
+          )}
+          <button
+            onClick={() => { close(); onDelete(user); }}
+            className="w-full flex items-center gap-3 px-4 py-3 hover:bg-error/10 transition-colors text-left text-body-sm text-error border-t border-outline-variant/30"
+          >
+            <span className="material-symbols-outlined text-[20px]">delete</span>
+            Delete user
+          </button>
+        </div>
+      )}
     </div>
   );
 }

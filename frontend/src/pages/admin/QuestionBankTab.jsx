@@ -3,6 +3,19 @@ import { adminApi, categoriesApi } from '../../services/api.js';
 
 const DIFFICULTY_COLORS = { easy: 'bg-emerald-500', medium: 'bg-amber-500', hard: 'bg-error' };
 
+const CACHE_KEY = 'feedai-qbank';
+
+function readCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+function writeCache(payload) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(payload)); } catch { /* ignore */ }
+}
+
 const blankForm = {
   title: '',
   category: '',
@@ -14,10 +27,12 @@ const blankForm = {
 };
 
 export default function QuestionBankTab() {
-  const [tasks, setTasks] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCache = useMemo(() => readCache(), []);
+  const [tasks, setTasks] = useState(() => initialCache?.tasks || []);
+  const [categories, setCategories] = useState(() => initialCache?.categories || []);
+  const [loading, setLoading] = useState(!initialCache);
   const [filter, setFilter] = useState('');
+  const [collapsed, setCollapsed] = useState({});
   const [form, setForm] = useState(blankForm);
   const [editingId, setEditingId] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -30,17 +45,19 @@ export default function QuestionBankTab() {
   const [newCatBusy, setNewCatBusy] = useState(false);
 
   const refresh = async () => {
-    setLoading(true);
+    // Only show the skeleton on first-ever load (no cache); otherwise refresh silently.
+    if (!initialCache) setLoading(true);
     try {
       const [ts, cs] = await Promise.all([
         adminApi.listTasks(),
         categoriesApi.list(),
       ]);
+      const cats = cs.map((c) => c.name);
       setTasks(ts);
-      setCategories(cs.map((c) => c.name));
+      setCategories(cats);
+      writeCache({ tasks: ts, categories: cats });
     } catch {
-      setTasks([]);
-      setCategories([]);
+      // keep stale cache rather than nuking it
     } finally {
       setLoading(false);
     }
@@ -79,6 +96,23 @@ export default function QuestionBankTab() {
       (t.category || '').toLowerCase().includes(q),
     );
   }, [tasks, filter]);
+
+  // Group filtered tasks by category. Use the categories list to control ordering;
+  // any task whose category isn't in `categories` falls into "Uncategorized".
+  const grouped = useMemo(() => {
+    const map = new Map();
+    for (const c of categories) map.set(c, []);
+    for (const t of filtered) {
+      const key = map.has(t.category) ? t.category : 'Uncategorized';
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(t);
+    }
+    return Array.from(map.entries())
+      .filter(([, items]) => items.length > 0)
+      .map(([category, items]) => ({ category, items }));
+  }, [filtered, categories]);
+
+  const toggle = (cat) => setCollapsed((c) => ({ ...c, [cat]: !c[cat] }));
 
   const setField = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -157,34 +191,56 @@ export default function QuestionBankTab() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 max-h-[calc(100vh-300px)] overflow-y-auto pr-2">
+        <div className="flex flex-col gap-6 max-h-[calc(100vh-300px)] overflow-y-auto pr-2">
           {loading ? (
             <p className="text-on-surface-variant">Loading tasks...</p>
-          ) : filtered.length === 0 ? (
+          ) : grouped.length === 0 ? (
             <p className="text-on-surface-variant text-center py-8">No tasks match.</p>
-          ) : filtered.map((t) => (
-            <div key={t.id} className="bg-white border border-outline-variant/50 rounded-xl p-5 flex items-center gap-4 hover:shadow-md transition-shadow">
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="bg-primary/10 text-primary px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide">{t.category}</span>
-                  <span className="text-on-surface-variant text-label-sm">ID: {t.id.slice(0, 8)}</span>
-                </div>
-                <h3 className="text-headline-sm text-on-surface mb-2">{t.title}</h3>
-                <div className="flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full ${DIFFICULTY_COLORS[t.difficulty] || 'bg-emerald-500'}`}></span>
-                  <span className="text-label-sm text-on-surface-variant capitalize">{t.difficulty || 'easy'}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button onClick={() => onEdit(t)} className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors" title="Edit">
-                  <span className="material-symbols-outlined">edit</span>
+          ) : grouped.map(({ category, items }) => {
+            const isCollapsed = !!collapsed[category];
+            return (
+              <div key={category} className="flex flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => toggle(category)}
+                  className="flex items-center justify-between gap-3 px-4 py-3 bg-surface-container-low rounded-lg hover:bg-surface-container transition-colors text-left sticky top-0 z-10"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className={`material-symbols-outlined text-on-surface-variant text-[20px] transition-transform ${isCollapsed ? '' : 'rotate-90'}`}>chevron_right</span>
+                    <h3 className="text-headline-sm text-on-surface truncate">{category}</h3>
+                  </div>
+                  <span className="shrink-0 bg-primary/10 text-primary px-2.5 py-0.5 rounded-full text-label-sm font-bold">{items.length}</span>
                 </button>
-                <button onClick={() => onDelete(t)} className="p-2 text-error/80 hover:bg-error/10 rounded-full transition-colors" title="Delete">
-                  <span className="material-symbols-outlined">delete</span>
-                </button>
+
+                {!isCollapsed && (
+                  <div className="flex flex-col gap-3 pl-1">
+                    {items.map((t) => (
+                      <div key={t.id} className="bg-white border border-outline-variant/50 rounded-xl p-4 flex items-center gap-3 hover:shadow-md transition-shadow">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
+                            <span className="text-on-surface-variant text-label-sm">ID: {t.id.slice(0, 8)}</span>
+                            <span className="flex items-center gap-1.5">
+                              <span className={`w-2 h-2 rounded-full ${DIFFICULTY_COLORS[t.difficulty] || 'bg-emerald-500'}`}></span>
+                              <span className="text-label-sm text-on-surface-variant capitalize">{t.difficulty || 'easy'}</span>
+                            </span>
+                          </div>
+                          <h4 className="text-label-md font-bold text-on-surface truncate">{t.title}</h4>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button onClick={() => onEdit(t)} className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors" title="Edit">
+                            <span className="material-symbols-outlined">edit</span>
+                          </button>
+                          <button onClick={() => onDelete(t)} className="p-2 text-error/80 hover:bg-error/10 rounded-full transition-colors" title="Delete">
+                            <span className="material-symbols-outlined">delete</span>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

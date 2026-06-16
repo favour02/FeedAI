@@ -3,20 +3,34 @@ import { adminApi } from '../../services/api.js';
 import FeedbackCard from '../../components/FeedbackCard.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
 
+const CACHE_KEY = 'feedai-students';
+
+function readCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function writeCache(payload) {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(payload)); } catch { /* ignore */ }
+}
+
 export default function ManageStudentsTab() {
   const { isSuperAdmin } = useAuth();
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCache = useMemo(() => readCache(), []);
+  const [users, setUsers] = useState(() => initialCache?.users || []);
+  const [loading, setLoading] = useState(!initialCache);
   const [filter, setFilter] = useState('');
   const [viewing, setViewing] = useState(null);
 
   const refresh = async () => {
-    setLoading(true);
+    if (!initialCache) setLoading(true);
     try {
       const list = await adminApi.listUsers();
       setUsers(list);
+      writeCache({ users: list });
     } catch {
-      setUsers([]);
+      // keep stale cache
     } finally {
       setLoading(false);
     }

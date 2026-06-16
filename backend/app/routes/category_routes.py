@@ -7,8 +7,13 @@ from app.services.auth_service import require_admin
 router = APIRouter()
 
 DEFAULT_CATEGORIES = [
-    "Data Structures", "Functions", "Control Flow",
-    "Strings", "File Handling", "Algorithms",
+    "Introduction",
+    "Python Statements Construction",
+    "Python Program Control",
+    "Strings, Lists, Tuple and Dictionaries",
+    "Functions in Python",
+    "Object Oriented Programming in Python",
+    "Python File Processing Operations",
 ]
 
 

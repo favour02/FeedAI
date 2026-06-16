@@ -225,7 +225,7 @@ export default function QuestionBankTab() {
                               <span className="text-label-sm text-on-surface-variant capitalize">{t.difficulty || 'easy'}</span>
                             </span>
                           </div>
-                          <h4 className="text-label-md font-bold text-on-surface truncate">{t.title}</h4>
+                          <h4 className="text-label-md font-bold text-on-surface break-words">{t.title}</h4>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <button onClick={() => onEdit(t)} className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors" title="Edit">

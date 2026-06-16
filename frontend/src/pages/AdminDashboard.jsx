@@ -106,24 +106,8 @@ export default function AdminDashboard() {
             <StatCard icon="category" label="Total Categories" value={display(stats.categories)} />
           </div>
 
-          {/* Per-category question counts */}
-          <div className="mb-8">
-            <h3 className="text-headline-md text-on-surface mb-2">Questions by Category</h3>
-            <p className="text-body-md text-on-surface-variant mb-6">
-              How many tasks are currently registered under each category.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            {perCategory.length === 0
-              ? FALLBACK_CATEGORIES.map((c) => (
-                  <CategoryStatSkeleton key={c} category={c} />
-                ))
-              : perCategory.map((c) => (
-                  <CategoryStatCard key={c.category} category={c.category} count={c.count} />
-                ))}
-          </div>
-
-          <div className="layer-1 p-6">
+          {/* Quick actions first */}
+          <div className="layer-1 p-6 mb-12">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-headline-sm text-on-surface">Quick actions</h3>
@@ -152,6 +136,23 @@ export default function AdminDashboard() {
                 <p className="text-body-sm text-on-surface-variant">View student submissions, feedback, and delete accounts.</p>
               </button>
             </div>
+          </div>
+
+          {/* Per-category question counts */}
+          <div className="mb-8">
+            <h3 className="text-headline-md text-on-surface mb-2">Questions by Category</h3>
+            <p className="text-body-md text-on-surface-variant mb-6">
+              How many tasks are currently registered under each category.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            {perCategory.length === 0
+              ? FALLBACK_CATEGORIES.map((c) => (
+                  <CategoryStatSkeleton key={c} category={c} />
+                ))
+              : perCategory.map((c) => (
+                  <CategoryStatCard key={c.category} category={c.category} count={c.count} />
+                ))}
           </div>
         </main>
       </div>

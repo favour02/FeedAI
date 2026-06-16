@@ -32,7 +32,8 @@ export default function QuestionBankTab() {
   const [categories, setCategories] = useState(() => initialCache?.categories || []);
   const [loading, setLoading] = useState(!initialCache);
   const [filter, setFilter] = useState('');
-  const [collapsed, setCollapsed] = useState({});
+  // Categories start collapsed; admin clicks to expand. We track expanded ones.
+  const [expanded, setExpanded] = useState({});
   const [form, setForm] = useState(blankForm);
   const [editingId, setEditingId] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -112,7 +113,7 @@ export default function QuestionBankTab() {
       .map(([category, items]) => ({ category, items }));
   }, [filtered, categories]);
 
-  const toggle = (cat) => setCollapsed((c) => ({ ...c, [cat]: !c[cat] }));
+  const toggle = (cat) => setExpanded((e) => ({ ...e, [cat]: !e[cat] }));
 
   const setField = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -174,7 +175,7 @@ export default function QuestionBankTab() {
 
   return (
     <div className="flex flex-col md:flex-row min-h-[calc(100vh-160px)]">
-      <section className="flex-1 p-margin-mobile md:p-margin-desktop flex flex-col gap-6 border-r border-outline-variant/30">
+      <section className="flex-1 min-w-0 p-4 md:p-margin-desktop flex flex-col gap-4 md:gap-6 border-b md:border-b-0 md:border-r border-outline-variant/30">
         <div className="flex items-center justify-between">
           <h1 className="text-headline-lg text-on-surface">Question Bank</h1>
           <span className="text-body-sm text-on-surface-variant">{tasks.length} tasks</span>
@@ -197,22 +198,22 @@ export default function QuestionBankTab() {
           ) : grouped.length === 0 ? (
             <p className="text-on-surface-variant text-center py-8">No tasks match.</p>
           ) : grouped.map(({ category, items }) => {
-            const isCollapsed = !!collapsed[category];
+            const isExpanded = !!expanded[category];
             return (
               <div key={category} className="flex flex-col gap-3">
                 <button
                   type="button"
                   onClick={() => toggle(category)}
-                  className="flex items-center justify-between gap-3 px-4 py-3 bg-surface-container-low rounded-lg hover:bg-surface-container transition-colors text-left sticky top-0 z-10"
+                  className="flex items-center justify-between gap-3 px-4 py-3 bg-surface-container-low rounded-lg hover:bg-surface-container transition-colors text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className={`material-symbols-outlined text-on-surface-variant text-[20px] transition-transform ${isCollapsed ? '' : 'rotate-90'}`}>chevron_right</span>
-                    <h3 className="text-headline-sm text-on-surface truncate">{category}</h3>
+                    <span className={`material-symbols-outlined text-on-surface-variant text-[20px] transition-transform ${isExpanded ? 'rotate-90' : ''}`}>chevron_right</span>
+                    <h3 className="text-label-md md:text-headline-sm text-on-surface truncate">{category}</h3>
                   </div>
                   <span className="shrink-0 bg-primary/10 text-primary px-2.5 py-0.5 rounded-full text-label-sm font-bold">{items.length}</span>
                 </button>
 
-                {!isCollapsed && (
+                {isExpanded && (
                   <div className="flex flex-col gap-3 pl-1">
                     {items.map((t) => (
                       <div key={t.id} className="bg-white border border-outline-variant/50 rounded-xl p-4 flex items-center gap-3 hover:shadow-md transition-shadow">
@@ -244,7 +245,7 @@ export default function QuestionBankTab() {
         </div>
       </section>
 
-      <section className="w-full md:w-[450px] bg-white p-margin-mobile md:p-margin-desktop shadow-[-10px_0_30px_rgba(0,0,0,0.02)] overflow-y-auto">
+      <section className="w-full md:w-[450px] bg-white p-4 md:p-margin-desktop md:shadow-[-10px_0_30px_rgba(0,0,0,0.02)] overflow-y-auto">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-headline-md text-on-surface">{editingId ? 'Edit Task' : 'Add New Task'}</h2>
           {editingId && (

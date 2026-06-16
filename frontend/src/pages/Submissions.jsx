@@ -171,9 +171,9 @@ export default function Submissions() {
                 return (
                   <div key={g.task_id} className="group bg-white border border-outline-variant rounded-xl hover:border-primary transition-all duration-300 shadow-sm flex items-center p-6">
                     <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                      <div className="col-span-3">
+                      <div className="col-span-3 min-w-0">
                         <p className="text-label-sm text-primary uppercase tracking-wider mb-1">{g.category}</p>
-                        <h4 className="text-headline-sm text-on-surface">{g.task_title}</h4>
+                        <h4 className="text-label-md font-bold text-on-surface line-clamp-2">{g.task_title}</h4>
                       </div>
                       <div className="col-span-2">
                         <span className={`inline-flex items-center gap-1 ${STATUS_STYLE[g.status.kind]}`}>

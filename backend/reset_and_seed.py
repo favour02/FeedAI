@@ -172,7 +172,7 @@ def make_title(q: str) -> str:
 
 
 def starter_for(_q: str) -> str:
-    return "# Write your solution here\n"
+    return "# Please write your code here\n"
 
 
 # ----------------------------- 3. Reset --------------------------------------

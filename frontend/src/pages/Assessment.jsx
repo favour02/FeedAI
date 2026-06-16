@@ -317,7 +317,7 @@ export default function Assessment() {
         <section className={`${mobileView === 'editor' ? 'hidden' : 'flex'} md:flex flex-1 md:flex-none w-full md:w-[35%] min-h-0 bg-surface-container-lowest flex-col border-r border-outline-variant overflow-y-auto`}>
           <div className="p-8 flex-1">
             <h1 className="text-headline-sm text-on-surface flex items-center justify-between mb-6">
-              <span>Project Instructions</span>
+              <span>Exercise</span>
               <button
                 onClick={handleSkip}
                 disabled={navBusy}
@@ -345,12 +345,11 @@ export default function Assessment() {
                     </ul>
                   </div>
                 )}
-                <div className="flex items-center gap-2">
-                  <span className="bg-surface-container px-3 py-1 rounded-full text-label-sm text-on-surface-variant">{task.category}</span>
-                  {task.difficulty && (
+                {task.difficulty && (
+                  <div className="flex items-center gap-2">
                     <span className="bg-orange-50 text-orange-600 px-3 py-1 rounded-full text-label-sm capitalize">{task.difficulty}</span>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16 gap-3">
@@ -395,14 +394,14 @@ export default function Assessment() {
         </section>
 
         <section className={`${mobileView === 'instructions' ? 'hidden' : 'flex'} md:flex flex-col flex-1 md:flex-none w-full md:w-[65%] min-h-0 bg-[#0F172A] relative`}>
-          <div className="flex items-center justify-between bg-[#1E293B] border-b border-[#334155] px-4 h-12 shrink-0">
-            <div className="flex gap-1 h-full">
-              <button className="px-4 h-full flex items-center text-label-md text-white border-b-2 border-primary bg-[#0F172A]">
-                <span className="material-symbols-outlined text-[16px] mr-2 text-primary">description</span>
-                main.py
-              </button>
+          <div className="flex items-center justify-between bg-[#1E293B] border-b border-[#334155] px-4 h-12 shrink-0 gap-3">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <span className="material-symbols-outlined text-[18px] text-primary shrink-0">description</span>
+              <span className="text-label-md text-white truncate" title={task?.title || 'main.py'}>
+                {task?.title || 'main.py'}
+              </span>
             </div>
-            <div className="text-[#64748B] text-label-sm">Python 3 · Pyodide</div>
+            <div className="text-[#64748B] text-label-sm shrink-0 hidden sm:block">Python 3 · Pyodide</div>
           </div>
 
           <div ref={splitRef} className="flex-1 flex flex-col min-h-0 relative">

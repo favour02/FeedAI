@@ -174,8 +174,8 @@ export default function QuestionBankTab() {
   };
 
   return (
-    <div className="flex flex-col md:flex-row min-h-[calc(100vh-160px)]">
-      <section className="flex-1 min-w-0 p-4 md:p-margin-desktop flex flex-col gap-4 md:gap-6 border-b md:border-b-0 md:border-r border-outline-variant/30">
+    <div className="flex flex-col md:flex-row min-h-[calc(100vh-160px)] w-full overflow-x-hidden">
+      <section className="flex-1 min-w-0 w-full p-4 md:p-margin-desktop flex flex-col gap-4 md:gap-6 border-b md:border-b-0 md:border-r border-outline-variant/30 overflow-hidden">
         <div className="flex items-center justify-between">
           <h1 className="text-headline-lg text-on-surface">Question Bank</h1>
           <span className="text-body-sm text-on-surface-variant">{tasks.length} tasks</span>
@@ -192,7 +192,7 @@ export default function QuestionBankTab() {
           />
         </div>
 
-        <div className="flex flex-col gap-6 max-h-[calc(100vh-300px)] overflow-y-auto pr-2">
+        <div className="flex flex-col gap-6 max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden pr-2 min-w-0">
           {loading ? (
             <p className="text-on-surface-variant">Loading tasks...</p>
           ) : grouped.length === 0 ? (
@@ -200,24 +200,24 @@ export default function QuestionBankTab() {
           ) : grouped.map(({ category, items }) => {
             const isExpanded = !!expanded[category];
             return (
-              <div key={category} className="flex flex-col gap-3">
+              <div key={category} className="flex flex-col gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={() => toggle(category)}
-                  className="flex items-center justify-between gap-3 px-4 py-3 bg-surface-container-low rounded-lg hover:bg-surface-container transition-colors text-left"
+                  className="flex items-center justify-between gap-3 px-4 py-3 bg-surface-container-low rounded-lg hover:bg-surface-container transition-colors text-left w-full min-w-0"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className={`material-symbols-outlined text-on-surface-variant text-[20px] transition-transform ${isExpanded ? 'rotate-90' : ''}`}>chevron_right</span>
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <span className={`material-symbols-outlined text-on-surface-variant text-[20px] shrink-0 transition-transform ${isExpanded ? 'rotate-90' : ''}`}>chevron_right</span>
                     <h3 className="text-label-md md:text-headline-sm text-on-surface truncate">{category}</h3>
                   </div>
                   <span className="shrink-0 bg-primary/10 text-primary px-2.5 py-0.5 rounded-full text-label-sm font-bold">{items.length}</span>
                 </button>
 
                 {isExpanded && (
-                  <div className="flex flex-col gap-3 pl-1">
+                  <div className="flex flex-col gap-3 pl-1 min-w-0">
                     {items.map((t) => (
-                      <div key={t.id} className="bg-white border border-outline-variant/50 rounded-xl p-4 flex items-center gap-3 hover:shadow-md transition-shadow">
-                        <div className="flex-1 min-w-0">
+                      <div key={t.id} className="bg-white border border-outline-variant/50 rounded-xl p-4 flex items-center gap-3 hover:shadow-md transition-shadow w-full min-w-0 overflow-hidden">
+                        <div className="flex-1 min-w-0 overflow-hidden">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <span className="text-on-surface-variant text-label-sm">ID: {t.id.slice(0, 8)}</span>
                             <span className="flex items-center gap-1.5">

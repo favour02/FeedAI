@@ -3,6 +3,7 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import FeedbackCard from '../components/FeedbackCard.jsx';
 import Logo from '../components/Logo.jsx';
+import Spinner from '../components/Spinner.jsx';
 import usePyodide from '../hooks/usePyodide.js';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { tasksApi, feedbackApi, submissionsApi, verifyApi } from '../services/api.js';
@@ -279,8 +280,8 @@ export default function Assessment() {
         </div>
         <div className="text-label-sm text-on-surface-variant shrink-0">
           {!pyo.ready && !pyo.error && (
-            <span className="flex items-center gap-1">
-              <span className="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>
+            <span className="flex items-center gap-2">
+              <Spinner size="sm" />
               <span className="hidden sm:inline">Loading Python...</span>
             </span>
           )}
@@ -353,7 +354,7 @@ export default function Assessment() {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16 gap-3">
-                <span className="material-symbols-outlined animate-spin text-primary text-[40px]">progress_activity</span>
+                <Spinner size="lg" />
                 <p className="text-body-sm text-on-surface-variant">Loading task…</p>
               </div>
             )}
@@ -369,7 +370,7 @@ export default function Assessment() {
             <div className="p-6">
               {feedbackBusy ? (
                 <div className="border-2 border-dashed border-outline-variant/50 rounded-xl p-8 flex flex-col items-center text-center">
-                  <span className="material-symbols-outlined animate-spin text-primary text-[28px] mb-2">progress_activity</span>
+                  <div className="mb-2"><Spinner size="md" /></div>
                   <p className="text-label-md text-on-surface">Thinking...</p>
                 </div>
               ) : feedback ? (
@@ -407,7 +408,7 @@ export default function Assessment() {
           <div ref={splitRef} className="flex-1 flex flex-col min-h-0 relative">
             {!task && (
               <div className="absolute inset-0 z-10 bg-[#0F172A] flex flex-col items-center justify-center gap-3 pointer-events-none">
-                <span className="material-symbols-outlined animate-spin text-primary text-[40px]">progress_activity</span>
+                <Spinner size="lg" />
                 <p className="text-body-sm text-[#94A3B8]">Loading starter code…</p>
               </div>
             )}

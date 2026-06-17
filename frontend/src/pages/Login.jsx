@@ -102,7 +102,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-12 py-3 bg-[#F1F5F9] border-transparent rounded-lg text-body-md focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                  className="w-full pl-10 pr-12 py-3 bg-[#F1F5F9] border-transparent rounded-lg text-[16px] focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
                 />
                 <button
                   type="button"

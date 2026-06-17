@@ -99,8 +99,8 @@ export default function ManageStudentsTab() {
         <p className="text-on-surface-variant text-center py-12">No users found.</p>
       ) : (
         <>
-          {/* Desktop table — laptop and above (1024px+) */}
-          <div className="hidden lg:block bg-white border border-outline-variant rounded-xl shadow-sm">
+          {/* Table — tablet and above (768px+) */}
+          <div className="hidden md:block bg-white border border-outline-variant rounded-xl shadow-sm overflow-x-auto">
             <table className="w-full">
               <thead className="bg-surface-container-low">
                 <tr>
@@ -149,8 +149,8 @@ export default function ManageStudentsTab() {
             </table>
           </div>
 
-          {/* Mobile + iPad cards — below 1024px */}
-          <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Mobile cards — below 768px only */}
+          <div className="md:hidden grid grid-cols-1 gap-4">
             {filtered.map((u) => (
               <div key={u.uid} className="bg-white border border-outline-variant rounded-xl p-4 shadow-sm flex flex-col gap-4">
                 <div className="flex items-start justify-between gap-3">

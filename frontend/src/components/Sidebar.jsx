@@ -20,7 +20,7 @@ export default function Sidebar() {
   };
 
   const navContent = (
-    <nav className="flex flex-col h-screen py-6 w-64 bg-[#2D1B69] text-white">
+    <nav className="flex flex-col py-6 w-64 bg-[#2D1B69] text-white" style={{ height: '100dvh' }}>
       <div className="px-6 mb-8 flex items-center gap-3">
         <img src="/logo.png" alt="FeedAI" className="h-10 w-10 rounded-lg object-contain shrink-0" />
         <div>
@@ -65,7 +65,7 @@ export default function Sidebar() {
   return (
     <>
       {/* Desktop — always visible (lg = 1024px+) */}
-      <div className="hidden lg:block fixed left-0 top-0 h-screen z-20 w-sidebar-width">
+      <div className="hidden lg:block fixed left-0 top-0 z-20 w-sidebar-width" style={{ height: '100dvh' }}>
         {navContent}
       </div>
 

@@ -10,7 +10,7 @@ EMB_PATH = os.path.join(BASE_DIR, "knowledge_base", "embeddings.npy")
 
 MODEL_NAME = "all-MiniLM-L6-v2"
 THRESHOLD = 0.5
-TOP_K = 3
+TOP_K = 2
 
 _model = None
 _embeddings = None

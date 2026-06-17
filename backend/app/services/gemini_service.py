@@ -9,17 +9,15 @@ if GEMINI_API_KEY:
 
 MODEL_NAME = "gemini-3.1-flash-lite"
 TEMPERATURE = 0.4
-MAX_WORDS = 150
+MAX_WORDS = 100
 
 
 def _build_prompt(retrieved_entries: list[dict], task_statement: str, student_code: str) -> str:
     context_blocks = []
     for e in retrieved_entries:
         context_blocks.append(
-            f"- Topic: {e.get('topic')}\n"
-            f"  Likely cause: {e.get('likely_cause')}\n"
-            f"  Debugging hint: {e.get('debugging_hint')}\n"
-            f"  Conceptual reminder: {e.get('conceptual_reminder')}"
+            f"- Hint: {e.get('debugging_hint')}\n"
+            f"  Concept: {e.get('conceptual_reminder')}"
         )
     context = "\n".join(context_blocks) if context_blocks else "No specific knowledge base entries matched."
 

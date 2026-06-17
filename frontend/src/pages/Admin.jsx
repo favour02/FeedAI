@@ -17,7 +17,7 @@ export default function Admin({ focus }) {
   return (
     <div className="flex min-h-screen bg-background text-on-surface">
       <Sidebar />
-      <main className="flex-1 md:ml-sidebar-width flex flex-col min-h-screen">
+      <main className="flex-1 lg:ml-sidebar-width flex flex-col min-h-screen">
         <Navbar title={focus === 'questions' ? 'Question Bank' : focus === 'students' ? 'Manage Students' : 'Admin Panel'} />
 
         {showSwitcher && (

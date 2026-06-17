@@ -124,7 +124,7 @@ export default function Submissions() {
   return (
     <div className="flex min-h-screen bg-background text-on-surface">
       <Sidebar />
-      <div className="flex-1 md:ml-sidebar-width flex flex-col min-h-screen">
+      <div className="flex-1 lg:ml-sidebar-width flex flex-col min-h-screen">
         <Navbar title="Previous Submissions" />
         <main className="max-w-container-max mx-auto w-full px-margin-mobile md:px-margin-desktop py-10">
           <div className="mb-8">

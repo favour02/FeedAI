@@ -8,10 +8,10 @@ export default function Navbar({ title }) {
   return (
     <header className="glass-header sticky top-0 z-10 h-16 flex justify-between items-center px-margin-mobile md:px-margin-desktop border-b border-outline-variant">
       <div className="flex items-center gap-3">
-        {/* Hamburger — mobile only */}
+        {/* Hamburger — mobile + tablet portrait */}
         <button
           onClick={toggle}
-          className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg text-secondary hover:bg-black/5 transition-colors"
+          className="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg text-secondary hover:bg-black/5 transition-colors"
           aria-label="Open menu"
         >
           <span className="material-symbols-outlined text-[22px]">menu</span>

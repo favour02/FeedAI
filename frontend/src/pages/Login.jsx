@@ -11,6 +11,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [resetMsg, setResetMsg] = useState('');
+  const [showPwd, setShowPwd] = useState(false);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -96,13 +97,20 @@ export default function Login() {
                 </div>
                 <input
                   id="password"
-                  type="password"
+                  type={showPwd ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-3 bg-[#F1F5F9] border-transparent rounded-lg text-body-md focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                  className="w-full pl-10 pr-12 py-3 bg-[#F1F5F9] border-transparent rounded-lg text-body-md focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPwd((v) => !v)}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-on-surface-variant hover:text-primary"
+                >
+                  <span className="material-symbols-outlined text-[20px]">{showPwd ? 'visibility_off' : 'visibility'}</span>
+                </button>
               </div>
             </div>
 

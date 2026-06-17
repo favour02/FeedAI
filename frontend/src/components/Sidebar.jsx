@@ -64,14 +64,14 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Desktop — always visible */}
-      <div className="hidden md:block fixed left-0 top-0 h-screen z-20 w-sidebar-width">
+      {/* Desktop — always visible (lg = 1024px+) */}
+      <div className="hidden lg:block fixed left-0 top-0 h-screen z-20 w-sidebar-width">
         {navContent}
       </div>
 
-      {/* Mobile — slide-in drawer */}
+      {/* Mobile + Tablet — slide-in drawer */}
       {isOpen && (
-        <div className="md:hidden fixed inset-0 z-40 flex">
+        <div className="lg:hidden fixed inset-0 z-40 flex">
           {/* Backdrop */}
           <div
             className="fixed inset-0 bg-black/50"

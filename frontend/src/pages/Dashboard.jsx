@@ -141,7 +141,7 @@ function StudentDashboard() {
   return (
     <div className="flex min-h-screen bg-background text-on-surface">
       <Sidebar />
-      <div className="flex-1 md:ml-sidebar-width flex flex-col min-h-screen">
+      <div className="flex-1 lg:ml-sidebar-width flex flex-col min-h-screen">
         <Navbar />
         <main className="flex-1 p-margin-mobile md:p-margin-desktop max-w-container-max mx-auto w-full">
           <div className="mb-10">

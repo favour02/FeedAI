@@ -154,7 +154,7 @@ export default function QuestionBankTab() {
       expected_output: t.expected_output || '',
       starter_code: t.starter_code || '',
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
   };
 
   const onDelete = async (t) => {
@@ -174,8 +174,8 @@ export default function QuestionBankTab() {
   };
 
   return (
-    <div className="flex flex-col md:flex-row min-h-[calc(100vh-160px)] w-full overflow-x-hidden">
-      <section className="flex-1 min-w-0 w-full p-4 md:p-margin-desktop flex flex-col gap-4 md:gap-6 border-b md:border-b-0 md:border-r border-outline-variant/30 overflow-hidden">
+    <div className="flex flex-col w-full overflow-x-hidden">
+      <section className="w-full p-4 md:p-margin-desktop flex flex-col gap-4 md:gap-6 border-b border-outline-variant/30 overflow-hidden">
         <div className="flex items-center justify-between">
           <h1 className="text-headline-lg text-on-surface">Question Bank</h1>
           <span className="text-body-sm text-on-surface-variant">{tasks.length} tasks</span>
@@ -192,7 +192,7 @@ export default function QuestionBankTab() {
           />
         </div>
 
-        <div className="flex flex-col gap-6 max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden pr-2 min-w-0">
+        <div className="flex flex-col gap-6 overflow-x-hidden pr-2 min-w-0">
           {loading ? (
             <p className="text-on-surface-variant">Loading tasks...</p>
           ) : grouped.length === 0 ? (
@@ -245,7 +245,7 @@ export default function QuestionBankTab() {
         </div>
       </section>
 
-      <section className="w-full md:w-[450px] bg-white p-4 md:p-margin-desktop md:shadow-[-10px_0_30px_rgba(0,0,0,0.02)] overflow-y-auto">
+      <section className="w-full bg-white p-4 md:p-margin-desktop border-t border-outline-variant/30 overflow-y-auto">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-headline-md text-on-surface">{editingId ? 'Edit Task' : 'Add New Task'}</h2>
           {editingId && (

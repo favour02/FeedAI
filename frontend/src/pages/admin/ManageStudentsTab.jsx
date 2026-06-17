@@ -98,95 +98,48 @@ export default function ManageStudentsTab() {
       ) : filtered.length === 0 ? (
         <p className="text-on-surface-variant text-center py-12">No users found.</p>
       ) : (
-        <>
-          {/* Desktop table */}
-          <div className="hidden md:block bg-white border border-outline-variant rounded-xl shadow-sm">
-            <table className="w-full">
-              <thead className="bg-surface-container-low">
-                <tr>
-                  <Th>Student</Th>
-                  <Th>Student ID</Th>
-                  <Th>Department</Th>
-                  <Th>Email</Th>
-                  <Th className="text-center">Role</Th>
-                  <Th className="text-center">Completed</Th>
-                  <Th className="text-center">Submissions</Th>
-                  <Th className="text-right">Actions</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((u) => (
-                  <tr key={u.uid} className="border-t border-outline-variant/30 hover:bg-surface-container-low/30">
-                    <Td>
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
-                          <span className="material-symbols-outlined text-primary text-sm">person</span>
-                        </div>
-                        <span className="font-medium text-on-surface">{u.full_name || '—'}</span>
-                      </div>
-                    </Td>
-                    <Td>{u.student_id || '—'}</Td>
-                    <Td>{u.department || '—'}</Td>
-                    <Td>{u.email}</Td>
-                    <Td className="text-center">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
-                        u.role === 'admin' ? 'bg-secondary/10 text-secondary' : 'bg-primary/10 text-primary'
-                      }`}>{u.role || 'student'}</span>
-                    </Td>
-                    <Td className="text-center">{u.tasks_completed}</Td>
-                    <Td className="text-center">{u.total_submissions}</Td>
-                    <Td className="text-right">
-                      <div className="flex justify-end gap-1">
-                        <button onClick={() => setViewing(u)} className="p-2 text-on-surface-variant hover:bg-primary/10 hover:text-primary rounded-full transition-colors" title="View data">
-                          <span className="material-symbols-outlined">visibility</span>
-                        </button>
-                        <RowMenu user={u} isSuperAdmin={isSuperAdmin} onDelete={onDelete} onChangeRole={onChangeRole} />
-                      </div>
-                    </Td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Mobile cards */}
-          <div className="md:hidden space-y-3">
-            {filtered.map((u) => (
-              <div key={u.uid} className="bg-white border border-outline-variant rounded-xl p-4 shadow-sm">
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0">
-                      <span className="material-symbols-outlined text-primary text-sm">person</span>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-bold text-on-surface truncate">{u.full_name || '—'}</p>
-                      <p className="text-label-sm text-on-surface-variant truncate">{u.email}</p>
-                    </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filtered.map((u) => (
+            <div key={u.uid} className="bg-white border border-outline-variant rounded-xl p-5 shadow-sm flex flex-col gap-4">
+              {/* Header */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="h-11 w-11 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0">
+                    <span className="material-symbols-outlined text-primary">person</span>
                   </div>
-                  <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
-                    u.role === 'admin' ? 'bg-secondary/10 text-secondary' : 'bg-primary/10 text-primary'
-                  }`}>{u.role || 'student'}</span>
+                  <div className="min-w-0">
+                    <p className="font-bold text-on-surface truncate">{u.full_name || '—'}</p>
+                    <p className="text-label-sm text-on-surface-variant truncate">{u.email}</p>
+                  </div>
                 </div>
-
-                <div className="grid grid-cols-2 gap-2 text-body-sm mb-3">
-                  <MobileField label="Student ID" value={u.student_id || '—'} />
-                  <MobileField label="Department" value={u.department || '—'} />
-                  <MobileField label="Level" value={u.level || '—'} />
-                  <MobileField label="Completed" value={u.tasks_completed} />
-                  <MobileField label="Submissions" value={u.total_submissions} />
-                </div>
-
-                <div className="flex gap-2 pt-3 border-t border-outline-variant/30">
-                  <button onClick={() => setViewing(u)} className="flex-1 px-3 py-2 rounded-full border border-primary text-primary text-label-sm hover:bg-primary/5 flex items-center justify-center gap-1">
-                    <span className="material-symbols-outlined text-[18px]">visibility</span>
-                    View
-                  </button>
-                  <RowMenu user={u} isSuperAdmin={isSuperAdmin} onDelete={onDelete} onChangeRole={onChangeRole} mobile />
-                </div>
+                <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
+                  u.role === 'admin' ? 'bg-secondary/10 text-secondary' : 'bg-primary/10 text-primary'
+                }`}>{u.role || 'student'}</span>
               </div>
-            ))}
-          </div>
-        </>
+
+              {/* Details grid */}
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                <MobileField label="Student ID" value={u.student_id || '—'} />
+                <MobileField label="Department" value={u.department || '—'} />
+                <MobileField label="Level" value={u.level || '—'} />
+                <MobileField label="Tasks Completed" value={u.tasks_completed ?? 0} />
+                <MobileField label="Submissions" value={u.total_submissions ?? 0} />
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-2 pt-3 border-t border-outline-variant/30 mt-auto">
+                <button
+                  onClick={() => setViewing(u)}
+                  className="flex-1 px-3 py-2 rounded-full border border-primary text-primary text-label-sm hover:bg-primary/5 flex items-center justify-center gap-1 transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[18px]">visibility</span>
+                  View
+                </button>
+                <RowMenu user={u} isSuperAdmin={isSuperAdmin} onDelete={onDelete} onChangeRole={onChangeRole} mobile />
+              </div>
+            </div>
+          ))}
+        </div>
       )}
 
       {viewing && <UserDetailModal user={viewing} onClose={() => setViewing(null)} />}

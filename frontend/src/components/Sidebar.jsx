@@ -1,9 +1,11 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { useMobileMenu } from '../context/MobileMenuContext.jsx';
 
 export default function Sidebar() {
   const { logout, isAdmin } = useAuth();
   const navigate = useNavigate();
+  const { isOpen, close } = useMobileMenu();
 
   const items = [
     { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
@@ -12,12 +14,13 @@ export default function Sidebar() {
   ].filter(Boolean);
 
   const handleLogout = async () => {
+    close();
     await logout();
     navigate('/login', { replace: true });
   };
 
-  return (
-    <nav className="hidden md:flex flex-col h-screen py-6 fixed left-0 top-0 w-sidebar-width bg-[#2D1B69] text-white z-20">
+  const navContent = (
+    <nav className="flex flex-col h-screen py-6 w-64 bg-[#2D1B69] text-white">
       <div className="px-6 mb-8 flex items-center gap-3">
         <img src="/logo.png" alt="FeedAI" className="h-10 w-10 rounded-lg object-contain shrink-0" />
         <div>
@@ -31,6 +34,7 @@ export default function Sidebar() {
           <li key={it.to}>
             <NavLink
               to={it.to}
+              onClick={close}
               className={({ isActive }) =>
                 `flex items-center gap-4 px-4 py-3 rounded-lg transition-colors ${
                   isActive
@@ -56,5 +60,29 @@ export default function Sidebar() {
         </button>
       </div>
     </nav>
+  );
+
+  return (
+    <>
+      {/* Desktop — always visible */}
+      <div className="hidden md:block fixed left-0 top-0 h-screen z-20 w-sidebar-width">
+        {navContent}
+      </div>
+
+      {/* Mobile — slide-in drawer */}
+      {isOpen && (
+        <div className="md:hidden fixed inset-0 z-40 flex">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/50"
+            onClick={close}
+          />
+          {/* Drawer */}
+          <div className="relative z-50">
+            {navContent}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

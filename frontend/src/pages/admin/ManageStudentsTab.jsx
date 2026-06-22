@@ -196,7 +196,9 @@ export default function ManageStudentsTab() {
 
 function RowMenu({ user, isSuperAdmin, onDelete, onChangeRole, mobile = false }) {
   const [open, setOpen] = useState(false);
+  const [dropUp, setDropUp] = useState(false);
   const ref = useRef(null);
+  const triggerRef = useRef(null);
 
   useEffect(() => {
     if (!open) return;
@@ -207,12 +209,27 @@ function RowMenu({ user, isSuperAdmin, onDelete, onChangeRole, mobile = false })
     return () => document.removeEventListener('mousedown', onClick);
   }, [open]);
 
+  // When opening, decide whether the menu should drop up or down based on space.
+  const handleToggle = () => {
+    setOpen((v) => {
+      const next = !v;
+      if (next && triggerRef.current) {
+        const rect = triggerRef.current.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom;
+        // Menu has up to ~110px of content (two items). Flip up if below is tight.
+        setDropUp(spaceBelow < 140);
+      }
+      return next;
+    });
+  };
+
   const close = () => setOpen(false);
   const isAdmin = user.role === 'admin';
 
   const trigger = mobile ? (
     <button
-      onClick={() => setOpen((v) => !v)}
+      ref={triggerRef}
+      onClick={handleToggle}
       className="px-3 py-2 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container-low flex items-center justify-center"
       title="More options"
     >
@@ -220,7 +237,8 @@ function RowMenu({ user, isSuperAdmin, onDelete, onChangeRole, mobile = false })
     </button>
   ) : (
     <button
-      onClick={() => setOpen((v) => !v)}
+      ref={triggerRef}
+      onClick={handleToggle}
       className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors"
       title="More options"
     >
@@ -232,7 +250,7 @@ function RowMenu({ user, isSuperAdmin, onDelete, onChangeRole, mobile = false })
     <div ref={ref} className="relative inline-block">
       {trigger}
       {open && (
-        <div className="absolute right-0 mt-1 w-56 layer-2 z-30 overflow-hidden">
+        <div className={`absolute right-0 w-56 layer-2 z-30 overflow-hidden bg-white rounded-lg shadow-lg border border-outline-variant/30 ${dropUp ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
           {isSuperAdmin && (
             <button
               onClick={() => { close(); onChangeRole(user, isAdmin ? 'student' : 'admin'); }}

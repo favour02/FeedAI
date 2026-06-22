@@ -461,15 +461,7 @@ export default function Assessment() {
                   {canAdvance ? 'Great work — Next Task is unlocked!' : 'Run your code successfully to unlock the next task'}
                 </span>
               </div>
-              <div className="flex items-center justify-between w-full gap-2 flex-wrap">
-                <button
-                  onClick={handleReset}
-                  className="text-[#94A3B8] hover:text-white transition-colors flex items-center justify-center w-10 h-10 rounded-full hover:bg-[#1E293B] shrink-0"
-                  title="Reset to starter code"
-                >
-                  <span className="material-symbols-outlined">restart_alt</span>
-                </button>
-
+              <div className="flex items-center justify-end w-full gap-2 flex-wrap">
                 <div className="flex gap-2 md:gap-3 flex-wrap justify-end">
                   <button
                     onClick={handleRun}

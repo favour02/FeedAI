@@ -100,7 +100,7 @@ export default function ManageStudentsTab() {
       ) : (
         <>
           {/* Table — tablet and above (768px+) */}
-          <div className="hidden md:block bg-white border border-outline-variant rounded-xl shadow-sm overflow-x-auto">
+          <div className="hidden md:block bg-white border border-outline-variant rounded-xl shadow-sm">
             <table className="w-full">
               <thead className="bg-surface-container-low">
                 <tr>

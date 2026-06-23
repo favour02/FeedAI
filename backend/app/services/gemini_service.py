@@ -1,11 +1,11 @@
 import json
 import os
 import re
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-if GEMINI_API_KEY:
-    genai.configure(api_key=GEMINI_API_KEY)
+client = genai.Client(api_key=GEMINI_API_KEY)
 
 MODEL_NAME = "gemini-3.1-flash-lite"
 TEMPERATURE = 0.4
@@ -67,15 +67,14 @@ def _extract_json(text: str) -> dict:
 
 
 def generate_feedback(retrieved_entries: list[dict], task_statement: str, student_code: str) -> dict:
-    """Call Gemini and return {whats_happening, hint, think_about_this}."""
     prompt = _build_prompt(retrieved_entries, task_statement, student_code)
-    model = genai.GenerativeModel(MODEL_NAME)
-    response = model.generate_content(
-        prompt,
-        generation_config={
-            "temperature": TEMPERATURE,
-            "response_mime_type": "application/json",
-        },
+    response = client.models.generate_content(
+        model=MODEL_NAME,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            temperature=TEMPERATURE,
+            response_mime_type="application/json",
+        ),
     )
 
     raw = response.text or ""

@@ -12,7 +12,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 KB_PATH = os.path.join(BASE_DIR, "knowledge_base", "knowledge_base.json")
 EMB_PATH = os.path.join(BASE_DIR, "knowledge_base", "embeddings.npy")
 
-EMBEDDING_MODEL = "text-embedding-004"
+EMBEDDING_MODEL = "gemini-embedding-001"
 
 
 def build_text(entry: dict) -> str:

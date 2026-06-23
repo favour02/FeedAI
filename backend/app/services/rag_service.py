@@ -1,47 +1,47 @@
 import json
 import os
 import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
+from google import genai
 from sklearn.metrics.pairwise import cosine_similarity
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KB_PATH = os.path.join(BASE_DIR, "knowledge_base", "knowledge_base.json")
+EMB_PATH = os.path.join(BASE_DIR, "knowledge_base", "embeddings.npy")
 
-THRESHOLD = 0.1
+EMBEDDING_MODEL = "gemini-embedding-001"
+THRESHOLD = 0.5
 TOP_K = 2
 
-_vectorizer = None
-_matrix = None
+_client = None
+_embeddings = None
 _entries = None
 
 
-def _build_text(entry: dict) -> str:
-    return " ".join(filter(None, [
-        entry.get("topic", ""),
-        entry.get("category", ""),
-        entry.get("error_category", ""),
-        entry.get("explanation", ""),
-        entry.get("likely_cause", ""),
-        entry.get("debugging_hint", ""),
-        entry.get("conceptual_reminder", ""),
-    ]))
+def _get_client():
+    global _client
+    if _client is None:
+        _client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    return _client
 
 
 def _load():
-    global _vectorizer, _matrix, _entries
+    global _embeddings, _entries
+    if _embeddings is None:
+        _embeddings = np.load(EMB_PATH)
     if _entries is None:
         with open(KB_PATH, "r", encoding="utf-8") as f:
             _entries = json.load(f)
-        texts = [_build_text(e) for e in _entries]
-        _vectorizer = TfidfVectorizer(stop_words="english")
-        _matrix = _vectorizer.fit_transform(texts)
 
 
 def retrieve(student_code: str, task_statement: str) -> list[dict]:
     _load()
     query = f"Task: {task_statement}\n\nStudent code:\n{student_code}"
-    query_vec = _vectorizer.transform([query])
-    sims = cosine_similarity(query_vec, _matrix)[0]
+    result = _get_client().models.embed_content(
+        model=EMBEDDING_MODEL,
+        contents=query,
+    )
+    query_vec = np.array(result.embeddings[0].values).reshape(1, -1)
+    sims = cosine_similarity(query_vec, _embeddings)[0]
 
     ranked = sorted(enumerate(sims), key=lambda x: x[1], reverse=True)
     results = []

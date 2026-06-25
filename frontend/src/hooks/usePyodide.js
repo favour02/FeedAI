@@ -21,6 +21,10 @@ export default function usePyodide() {
         }
         const py = await window.loadPyodide({
           indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/',
+          stdin: () => {
+            const value = window.prompt('Program is requesting input:');
+            return value === null ? '' : value;
+          },
         });
         if (cancelled) return;
         pyRef.current = py;
@@ -35,10 +39,19 @@ export default function usePyodide() {
   const run = async (code) => {
     if (!pyRef.current) throw new Error('Python runtime is not ready yet.');
     const py = pyRef.current;
+    py.globals.set('__browser_prompt', (msg) => {
+      const value = window.prompt(msg || 'Input:');
+      return value === null ? '' : value;
+    });
     py.runPython(`
-import sys, io
+import sys, io, builtins
 sys.stdout = io.StringIO()
 sys.stderr = io.StringIO()
+def _patched_input(prompt=""):
+    value = __browser_prompt(str(prompt))
+    sys.stdout.write(str(prompt) + str(value) + "\\n")
+    return value
+builtins.input = _patched_input
     `);
     let runError = null;
     try {

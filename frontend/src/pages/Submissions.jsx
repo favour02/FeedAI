@@ -35,12 +35,17 @@ const STATUS_ICON = {
   in_progress: 'edit_note',
 };
 
+// Module-level cache: survives navigation within the session so the list shows
+// instantly on revisit while we refresh in the background.
+const submissionsCache = new Map(); // uid -> array of submissions
+
 export default function Submissions() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [items, setItems] = useState([]);
+  // Seed from cache so a revisit renders instantly with no spinner.
+  const [items, setItems] = useState(() => (user?.uid ? submissionsCache.get(user.uid) || [] : []));
   const [filter, setFilter] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !(user?.uid && submissionsCache.has(user.uid)));
 
   // Modal state
   const [openGroup, setOpenGroup] = useState(null);
@@ -50,9 +55,23 @@ export default function Submissions() {
 
   useEffect(() => {
     if (!user?.uid) return;
+    const cached = submissionsCache.get(user.uid);
+    // Show cached data immediately; only show the loading state on a cold load.
+    if (cached) {
+      setItems(cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+    // Always revalidate in the background and update if the data changed.
     submissionsApi.list(user.uid)
-      .then(setItems)
-      .catch(() => setItems([]))
+      .then((data) => {
+        submissionsCache.set(user.uid, data);
+        setItems((prev) =>
+          JSON.stringify(prev) === JSON.stringify(data) ? prev : data
+        );
+      })
+      .catch(() => { if (!cached) setItems([]); })
       .finally(() => setLoading(false));
   }, [user]);
 

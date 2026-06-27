@@ -16,15 +16,41 @@
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
       rel="stylesheet"
     />
-    <!-- Hide icon text until Material Symbols font is ready, preventing FOUC -->
+    <!-- Keep icon glyphs blank (never show ligature text like "mail"/"lock")
+         until the Material Symbols font is genuinely loaded. -->
     <style>
-      .material-symbols-outlined { visibility: hidden; }
-      .fonts-ready .material-symbols-outlined { visibility: visible; }
+      .material-symbols-outlined { visibility: hidden !important; }
+      html.icons-ready .material-symbols-outlined { visibility: visible !important; }
     </style>
     <script>
-      document.fonts.ready.then(function () {
-        document.documentElement.classList.add('fonts-ready');
-      });
+      (function () {
+        var ICON_FONT = '24px "Material Symbols Outlined"';
+        var reveal = function () {
+          document.documentElement.classList.add('icons-ready');
+        };
+        if (!(document.fonts && document.fonts.check)) {
+          reveal();
+          return;
+        }
+        // Kick off the download (React has not rendered icons yet, so the
+        // browser would not request the font on its own this early).
+        try {
+          document.fonts.load(ICON_FONT);
+        } catch (e) { /* ignore */ }
+        var tries = 0;
+        (function poll() {
+          tries++;
+          // check() returns true only once the glyphs are actually usable.
+          if (document.fonts.check(ICON_FONT)) {
+            reveal();
+          } else if (tries > 150) {
+            // ~15s absolute safety net so icons never stay hidden forever.
+            reveal();
+          } else {
+            setTimeout(poll, 100);
+          }
+        })();
+      })();
     </script>
     <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
   </head>

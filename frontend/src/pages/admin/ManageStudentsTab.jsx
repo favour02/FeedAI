@@ -99,37 +99,38 @@ export default function ManageStudentsTab() {
         <p className="text-on-surface-variant text-center py-12">No users found.</p>
       ) : (
         <>
-          {/* Table — tablet and above (768px+) */}
-          <div className="hidden md:block bg-white border border-outline-variant rounded-xl shadow-sm">
-            <table className="w-full">
+          {/* Table — tablet and above (768px+). Fixed layout keeps rows uniform
+              no matter how long a name, department, or email is. */}
+          <div className="hidden md:block bg-white border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+            <table className="w-full table-fixed">
               <thead className="bg-surface-container-low">
                 <tr>
-                  <Th>Student</Th>
-                  <Th>Student ID</Th>
-                  <Th>Department</Th>
-                  <Th>Email</Th>
-                  <Th className="text-center">Role</Th>
-                  <Th className="text-center">Completed</Th>
-                  <Th className="text-center">Submissions</Th>
-                  <Th className="text-right">Actions</Th>
+                  <Th className="w-[20%]">Student</Th>
+                  <Th className="w-[13%]">Student ID</Th>
+                  <Th className="w-[15%]">Department</Th>
+                  <Th className="w-[20%]">Email</Th>
+                  <Th className="w-[8%] text-center">Role</Th>
+                  <Th className="w-[8%] text-center">Completed</Th>
+                  <Th className="w-[8%] text-center">Subs</Th>
+                  <Th className="w-[8%] text-right">Actions</Th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((u) => (
                   <tr key={u.uid} className="border-t border-outline-variant/30 hover:bg-surface-container-low/30">
                     <Td>
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0">
                           <span className="material-symbols-outlined text-primary text-sm">person</span>
                         </div>
-                        <span className="font-medium text-on-surface">{u.full_name || '—'}</span>
+                        <span className="font-medium text-on-surface truncate" title={u.full_name || ''}>{u.full_name || '—'}</span>
                       </div>
                     </Td>
-                    <Td>{u.student_id || '—'}</Td>
-                    <Td>{u.department || '—'}</Td>
-                    <Td>{u.email}</Td>
+                    <Td><span className="block truncate" title={u.student_id || ''}>{u.student_id || '—'}</span></Td>
+                    <Td><span className="block truncate" title={u.department || ''}>{u.department || '—'}</span></Td>
+                    <Td><span className="block truncate" title={u.email || ''}>{u.email}</span></Td>
                     <Td className="text-center">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
+                      <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
                         u.role === 'admin' ? 'bg-secondary/10 text-secondary' : 'bg-primary/10 text-primary'
                       }`}>{u.role || 'student'}</span>
                     </Td>
@@ -279,7 +280,7 @@ function Th({ children, className = '' }) {
   return <th className={`text-left text-[10px] font-semibold tracking-wider text-on-surface-variant uppercase px-4 py-3 ${className}`}>{children}</th>;
 }
 function Td({ children, className = '' }) {
-  return <td className={`px-4 py-3 text-body-sm text-on-surface ${className}`}>{children}</td>;
+  return <td className={`px-4 py-3 text-body-sm text-on-surface align-middle ${className}`}>{children}</td>;
 }
 function MobileField({ label, value }) {
   return (

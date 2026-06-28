@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useMobileMenu } from '../context/MobileMenuContext.jsx';
@@ -6,6 +7,13 @@ export default function Sidebar() {
   const { logout, isAdmin } = useAuth();
   const navigate = useNavigate();
   const { isOpen, close } = useMobileMenu();
+
+  // Prevent the page behind the drawer from scrolling while it is open.
+  useEffect(() => {
+    if (isOpen) document.body.classList.add('drawer-open');
+    else document.body.classList.remove('drawer-open');
+    return () => document.body.classList.remove('drawer-open');
+  }, [isOpen]);
 
   const items = [
     { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },

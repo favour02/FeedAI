@@ -284,9 +284,9 @@ function Td({ children, className = '' }) {
 }
 function MobileField({ label, value }) {
   return (
-    <div>
+    <div className="min-w-0">
       <p className="text-[10px] uppercase tracking-wider text-on-surface-variant/60">{label}</p>
-      <p className="text-on-surface font-medium truncate">{value}</p>
+      <p className="text-on-surface font-medium truncate" title={String(value)}>{value}</p>
     </div>
   );
 }

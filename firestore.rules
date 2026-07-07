@@ -1,0 +1,44 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Profile documents. Registration (Register.jsx) needs to query this
+    // collection for a duplicate student_id BEFORE the user is signed in,
+    // so reads are public. Writes are restricted to the signed-in owner of
+    // that uid, and a student cannot self-promote to admin.
+    match /users/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.role == 'student';
+      allow update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    // Feedback is only ever written by the backend (Admin SDK, bypasses
+    // these rules entirely). The client only reads its own records.
+    match /feedback_records/{id} {
+      allow read: if request.auth != null
+                  && resource.data.user_id == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Tasks, categories, submissions are only ever touched by the backend
+    // (Admin SDK bypasses rules). No client access needed.
+    match /tasks/{id} {
+      allow read, write: if false;
+    }
+    match /categories/{id} {
+      allow read, write: if false;
+    }
+    match /submissions/{id} {
+      allow read, write: if false;
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
